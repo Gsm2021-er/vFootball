@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <link rel="apple-touch-icon" href="./logo.jpg">
-  <link rel="icon" type="image/jpeg" href="./logo.jpg">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>vFootball</title>
@@ -68,9 +66,15 @@ let N=0;function player(c,suit,L){const p=new THREE.Group(),n=N++,skin=[0xf1c27d
 const add=(geo,col,x,y,z)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);p.add(m);return m};
 const B=(w,h,d,col,x,y,z)=>add(new THREE.BoxGeometry(w,h,d),col,x,y,z),O=(q,col,x,y,z)=>add(new THREE.SphereGeometry(q,14,10),col,x,y,z),Y=(a,b,h,col,x,y,z)=>add(new THREE.CylinderGeometry(a,b,h,12),col,x,y,z);
 const shirt=suit?0x2b2d42:c,pants=suit?0x1b1b26:(c===0xffe600?0x111111:0xffffff);
-Y(.32,.24,.62,shirt,0,1.17,0).scale.x=.7;O(.32,shirt,0,1.46,0).scale.set(.68,.45,1);Y(.25,.27,.28,pants,0,.82,0).scale.x=.72;Y(.1,.11,.16,skin,0,1.58,0);
+add(new THREE.LatheGeometry([[.2,.9],[.212,1.05],[.265,1.28],[.3,1.42],[.25,1.52],[.11,1.59]].map(v=>new THREE.Vector2(v[0],v[1])),20),shirt,0,0,0).scale.set(.68,1,1.08);
+O(.17,shirt,0,1.43,0).scale.set(.86,.66,2.55);
+Y(.215,.235,.22,pants,0,.82,0).scale.x=.72;Y(.075,.095,.18,skin,0,1.6,0);
+const ring=add(new THREE.TorusGeometry(.098,.018,6,20),pants,0,1.585,0);ring.rotation.x=Math.PI/2;
+if(!suit&&n<22){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.font='bold 92px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#111';x.fillStyle='#fff';x.strokeText(n%11+1,64,68);x.fillText(n%11+1,64,68);
+const num=new THREE.Mesh(new THREE.CylinderGeometry(.295,.245,.34,12,1,true,Math.PI*1.5-.6,1.2),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));num.position.y=1.27;num.scale.set(.72,1,1.1);p.add(num)}
+const h0=p.children.length;
 if(suit){B(.05,.42,.12,0xffffff,.22,1.3,0);B(.05,.36,.05,c,.25,1.26,0)}
-O(.27,skin,0,1.84,0).scale.y=1.15;
+O(.25,skin,0,1.85,0).scale.set(1,1.16,.93);O(.17,skin,.05,1.74,0).scale.set(1,.8,1);
 for(const z of[-.1,.1]){O(.05,0xffffff,.23,1.88,z);O(.027,0x221100,.275,1.88,z);B(.03,.025,.1,hair,.26,1.96,z);O(.06,skin,-.01,1.83,z*2.65)}
 O(.045,skin,.275,1.81,0).scale.y=1.4;B(.03,.03,.12,0x9e4a4a,.255,1.71,0);
 const t=L?L.style:n%6;
@@ -81,16 +85,17 @@ if(t===2){cap(.28,1.87,1);B(.4,.16,.08,hair,-.03,2.17,0)}
 if(t===3){cap(.29,1.88,1.35);O(.13,hair,-.34,1.9,0)}
 if(t===4){cap(.29,1.88,1.1);Y(.2,.23,.16,hair,-.03,2.1,0)}
 if(t===5){O(.15,hair,.13,1.66,0).scale.set(1,.7,1.3);cap(.285,1.9,.9)}
+const hg=new THREE.Group();hg.position.y=.33;hg.scale.setScalar(.8);p.children.slice(h0).forEach(m=>hg.add(m));p.add(hg);
 const limb=(y,z,top,mid,w,shoe)=>{const q=new THREE.Group();q.position.set(0,y,z);p.add(q);
 const k=new THREE.Group();k.position.y=shoe?-.36:-.29;q.add(k);q.joint=k;
 const seg=(par,a,b,h,col,yy)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,10),new THREE.MeshLambertMaterial({color:col}));m.position.y=yy;par.add(m)};
 const ball2=(par,rr,col,x,yy,sx)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(rr,10,8),new THREE.MeshLambertMaterial({color:col}));m.position.set(x,yy,0);m.scale.x=sx;par.add(m)};
-if(shoe){seg(q,w,w*.8,.36,top,-.18);ball2(k,w*.78,mid,0,0,1);seg(k,w*.75,w*.55,.36,mid,-.16);ball2(k,.1,L?L.boot:0x151515,.07,-.35,1.8)}else{seg(q,w,w*.85,.3,top,-.14);ball2(k,w*.8,mid,0,0,1);seg(k,w*.75,w*.6,.34,mid,-.16);ball2(k,.08,skin,0,-.37,1)}return q};
-p.legs=[-.15,.15].map(z=>limb(.78,z,suit?pants:skin,suit?pants:shirt,.13,1));
-p.arms=[-.39,.39].map(z=>limb(1.44,z,shirt,suit?shirt:skin,.1,0));p.knees=p.legs.map(q=>q.joint);p.elbows=p.arms.map(q=>q.joint);
+if(shoe){seg(q,w*.95,w*.72,.36,top,-.18);if(!suit){seg(q,w*1.12,w*.96,.24,pants,-.1)}ball2(k,w*.78,mid,0,0,1);seg(k,w*.75,w*.55,.36,mid,-.16);if(!suit)seg(k,w*.77,w*.74,.05,pants,-.03);ball2(k,.085,L?L.boot:[0x151515,0xe8ff3a,0xff5c8a,0x39c6ff][n%4],.075,-.355,1.9);seg(k,w*.57,w*.6,.07,0x222222,-.32)}else{seg(q,w,w*.85,.3,top,-.14);ball2(k,w*.8,mid,0,0,1);seg(k,w*.75,w*.6,.34,mid,-.16);ball2(k,.065,skin,0,-.37,1);ball2(k,.035,skin,.05,-.35,1)}return q};
+p.legs=[-.15,.15].map(z=>limb(.78,z,suit?pants:skin,suit?pants:shirt,.125,1));
+p.arms=[-.39,.39].map(z=>limb(1.44,z,shirt,suit?shirt:skin,.092,0));p.knees=p.legs.map(q=>q.joint);p.elbows=p.arms.map(q=>q.joint);
 const sh=new THREE.Mesh(new THREE.CircleGeometry(.45,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25}));sh.rotation.x=-Math.PI/2;sh.position.y=.03;p.add(sh);
 p.shirtC=shirt;p.skinC=skin;p.top=p.children.filter(m=>m.material&&m.material.color.getHex()===new THREE.Color(shirt).getHex());
-const fem=new THREE.Group();p.add(fem);for(const a of[[.3,-.14,1.78,1,1.3,1.1],[.16,-.36,1.55,1,1.8,1]]){const m=new THREE.Mesh(new THREE.SphereGeometry(a[0],10,8),new THREE.MeshLambertMaterial({color:hair}));m.position.set(a[1],a[2],0);m.scale.set(a[3]*.8,a[4],a[5]);fem.add(m)}fem.visible=false;p.fem=fem;
+const fem=new THREE.Group();p.add(fem);for(const a of[[.23,-.12,1.8,1,1.3,1.1],[.12,-.29,1.6,1,1.8,1]]){const m=new THREE.Mesh(new THREE.SphereGeometry(a[0],10,8),new THREE.MeshLambertMaterial({color:hair}));m.position.set(a[1],a[2],0);m.scale.set(a[3]*.8,a[4],a[5]);fem.add(m)}fem.visible=false;p.fem=fem;
 p.rotation.order='YZX';p.slide=p.kick=0;
 S.add(p);p.v=new THREE.Vector3();return p}
 const H=[1.15,.85,1,1.28,.9],F=[[-28,0],[-20,-12],[-20,-4],[-20,4],[-20,12],[-11,-12],[-11,-4],[-11,4],[-11,12],[-2,-3],[-2,3]];
@@ -206,12 +211,12 @@ let ST=null,lastOwn=null,thr=null,car=null;
 const newStats=()=>{ST={pos:[0,0],shot:[0,0],on:[0,0],pass:[0,0],lost:[0,0],foul:[0,0],yc:[0,0],rc:[0,0],cor:[0,0],offs:[0,0],save:[0,0],P:{}};lastOwn=null};newStats();
 const rec=p=>ST.P[team(p)+p.nm]=ST.P[team(p)+p.nm]||{n:p.nm,k:team(p),g:0,a:0,pa:0,tk:0,sv:0,f:0,c:0};
 function track(dt){if(!own)return;const k=team(own);ST.pos[k]+=dt;if(own===lastOwn)return;
-if(lastOwn){const j=team(lastOwn);if(j===k){ST.pass[k]++;rec(lastOwn).pa++;own.from=lastOwn}else{ST.lost[j]++;rec(own).tk++;own.from=null}}else own.from=null;lastOwn=own}
-function shotStat(p,vx,vz){const k=team(p),d=k?-1:1;if(vx*d<6)return;const z=ball.position.z+vz/vx*(d*HX-ball.position.x);if(Math.abs(z)>GW+5)return;ST.shot[k]++;rec(p);if(Math.abs(z)<GW)ST.on[k]++}
+if(lastOwn){const j=team(lastOwn);if(j===k){ST.pass[k]++;rec(lastOwn).pa++;own.from=lastOwn}else{ST.lost[j]++;rec(own).tk++;if(lastOwn){const q=rec(lastOwn);q.lo=(q.lo||0)+1}own.from=null}}else own.from=null;lastOwn=own}
+function shotStat(p,vx,vz){const k=team(p),d=k?-1:1;if(vx*d<6)return;const z=ball.position.z+vz/vx*(d*HX-ball.position.x);if(Math.abs(z)>GW+5)return;ST.shot[k]++;rec(p);if(Math.abs(z)<GW){ST.on[k]++;const q=rec(p);q.so=(q.so||0)+1}}
 function goalStat(p){const r=rec(p);r.g++;if(p.from)rec(p.from).a++}
 function showStats(f,done){const t=ST.pos[0]+ST.pos[1]||1,row=(l,a,b)=>'<tr><td><b>'+a+'</b><td>'+l+'<td><b>'+b+'</b></tr>';
 reds.concat(blues).forEach(p=>{if(p.visible||p.out)rec(p)});
-const list=Object.values(ST.P).map(r=>{r.r=Math.max(3,Math.min(10,6+r.g*1.2+r.a*.8+r.pa*.06+r.tk*.12+r.sv*.4-r.f*.25-r.c*.5+(f[r.k]>f[1-r.k]?.4:0)));return r}).sort((a,b)=>b.r-a.r);
+const list=Object.values(ST.P).map(r=>{r.r=Math.min(10,rating(r)+(f[r.k]>f[1-r.k]?.4:0));return r}).sort((a,b)=>b.r-a.r);
 const acc=k=>Math.round(100*ST.pass[k]/(ST.pass[k]+ST.lost[k]||1))+'%';
 page('<h2>'+esc(TA)+' '+f[0]+' – '+f[1]+' '+esc(TB)+'</h2>'+(list[0]?'<p>⭐ Hay nhất trận: <b>'+esc(list[0].n)+'</b> ('+list[0].r.toFixed(1)+')</p>':'')+btnH('cont2','Tiếp tục')+
 '<table>'+row('Kiểm soát bóng',Math.round(ST.pos[0]/t*100)+'%',Math.round(ST.pos[1]/t*100)+'%')+[['Cú sút','shot'],['Sút trúng đích','on'],['Đường chuyền','pass'],['Mất bóng','lost'],['Cứu thua','save'],['Phạt góc','cor'],['Việt vị','offs'],['Phạm lỗi','foul'],['Thẻ vàng','yc'],['Thẻ đỏ','rc']].map(([l,k])=>row(l,ST[k][0],ST[k][1])).join('')+row('Chuyền chính xác',acc(0),acc(1))+'</table>'+
@@ -258,7 +263,7 @@ auto_.position.set(Math.min(1,-20+u*6),0,u<3.5?0:-(u-3.5)*4);auto_.rotation.y=u<
 if(u>6.8){car=null;auto_.visible=false;msg='';ball.position.set(0,.4,0)}}
 
 function decide(){if(unsure&&Math.random()<.15){msg='VAR: Bóng chưa qua vạch, không tính';wait=2.5;return}
-side>0?a++:b++;repQ=!!opt.replay&&!street;if(kicker&&(side>0?reds:blues).includes(kicker))goalStat(kicker);cheer=side>0?reds:blues;scorer=kicker&&cheer.includes(kicker)?kicker:null;msg=unsure?'VAR: Bàn thắng!':'Vào!';wait=7;hero=scorer||cheer[cheer.length-1];evm=CEL[hero.i%7];if(!W&&!street&&Math.random()<.3){hero.top.forEach(m=>m.material.color.set(hero.skinC));evm='Cởi áo ăn mừng! '+card(hero)}if((mode==='cup'||mode==='coach')&&side>0&&scorer){addG(scorer.nm+' (Đội Bạn)');const f=scorer.from;if(f&&f!==scorer&&reds.includes(f))addA(f.nm+' (Đội Bạn)')}if(mode==='pro'&&scorer===lock){PL.sg=(PL.sg||0)+1;PL.goals++;store('pl',PL)}roar();confetti.forEach(c=>c.position.set(side*25+Math.random()*12-6,4+Math.random()*8,Math.random()*14-7))}
+side>0?a++:b++;repQ=!!opt.replay&&!street;if(kicker&&(side>0?reds:blues).includes(kicker))goalStat(kicker);cheer=side>0?reds:blues;scorer=kicker&&cheer.includes(kicker)?kicker:null;msg=unsure?'VAR: Bàn thắng!':'Vào!';wait=7;hero=scorer||cheer[cheer.length-1];evm=CEL[hero.i%7];if(!W&&!street&&Math.random()<.3){hero.top.forEach(m=>{m.material.map=null;m.material.needsUpdate=true;m.material.color.set(hero.skinC)});evm='Cởi áo ăn mừng! '+card(hero)}if((mode==='cup'||mode==='coach')&&side>0&&scorer){addG(scorer.nm+' (Đội Bạn)');const f=scorer.from;if(f&&f!==scorer&&reds.includes(f))addA(f.nm+' (Đội Bạn)')}if(mode==='pro'&&scorer===lock){PL.sg=(PL.sg||0)+1;PL.goals++;store('pl',PL)}roar();confetti.forEach(c=>c.position.set(side*25+Math.random()*12-6,4+Math.random()*8,Math.random()*14-7))}
 const ring=new THREE.Mesh(new THREE.RingGeometry(.7,.9,24),new THREE.MeshBasicMaterial({color:0xffe600}));ring.rotation.x=-Math.PI/2;S.add(ring);
 const hit={};let jx=0,jy=0;
 const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.4,1),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}));S.add(ball);
@@ -267,7 +272,7 @@ let cd=3;
 const F5=[[-18,0],[-11,0],[-6,-6],[-6,6],[-2,0]];
 const fm=(k,i)=>street?[[0,0],[-3,0],[-6,-3],[-6,3]][i]:(opt.futsal&&reds.length<6?F5:!k&&FORMS[opt.form]||F)[i];
 var hist=[];function hist_clear(){if(hist)hist.length=0}
-function reset(){rcv=null;fight=null;rep=null;repQ=false;hist_clear();dead=0;thr=car=null;vs=pen=null;all().forEach(p=>{p.off=false;if(p.top)p.top.forEach(m=>m.material.color.set(p.shirtC))});ch=pch=shotT=0;hero=null;own=null;ev='';evm='';sub=null;[reds,blues].forEach((t,k)=>t.forEach((p,i)=>{const d=k?-1:1;p.position.set(fm(k,i)[0]*d*(isBig()?HX/30:1),0,fm(k,i)[1]*d*(isBig()?HZ/18:1));p.rotation.y=k?Math.PI:0;p.stun=p.cool=p.dive=0}));
+function reset(){rcv=null;fight=null;rep=null;repQ=false;hist_clear();dead=0;thr=car=null;vs=pen=null;all().forEach(p=>{p.off=false;if(p.top)p.top.forEach(m=>{if(m.userData.map){m.material.map=m.userData.map;m.material.needsUpdate=true}m.material.color.set(p.shirtC)})});ch=pch=shotT=0;hero=null;own=null;ev='';evm='';sub=null;[reds,blues].forEach((t,k)=>t.forEach((p,i)=>{const d=k?-1:1;p.position.set(fm(k,i)[0]*d*(isBig()?HX/30:1),0,fm(k,i)[1]*d*(isBig()?HZ/18:1));p.rotation.y=k?Math.PI:0;p.stun=p.cool=p.dive=0}));
 me=reds[reds.length-2];if(duo)me2=blues[blues.length-2];off=false;vr=0;ball.position.set(0,.4,0);bv.set(0,0,0);cd=3}
 reset();
 addEventListener('keydown',e=>onKey(e,true));
@@ -281,7 +286,7 @@ e.onpointerdown=v=>{y0=v.clientY;SW[k]=0;try{e.setPointerCapture(v.pointerId)}ca
 e.onpointermove=v=>{if(y0===null)return;const d=v.clientY-y0,g_=d<-25?'up':d>25?'down':0;SW[k]=dir.includes(g_)?g_:0;e.textContent=SW[k]?(SW[k]==='up'?'⤴ Bổng':'↷ Xoáy'):t};
 e.onpointerup=()=>end(true);e.onpointercancel=()=>{SW[k]=0;end(false)}}
 btn('Chạy','ShiftLeft','right:10px;bottom:10px;width:64px;height:64px;font-size:14px');
-btn('Sút','Space','right:82px;bottom:36px;width:84px;height:84px;font-size:18px');
+btn('Xin','KeyX','right:250px;bottom:18px;width:60px;height:60px;font-size:14px');btn('Sút','Space','right:82px;bottom:36px;width:84px;height:84px;font-size:18px');
 btn('Chuyền','KeyK','right:174px;bottom:18px;width:66px;height:66px;font-size:14px');
 btn('Khe','KeyU','right:176px;bottom:94px;width:60px;height:60px;font-size:14px');
 btn('Tạt','KeyI','right:94px;bottom:128px;width:60px;height:60px;font-size:14px');
@@ -352,7 +357,7 @@ if(ev==='dog')dog.position.set(-30,0,0);if(ev==='ufo')ufo.position.set(0,8,0);if
 dog.visible=ev==='dog';ufo.visible=ev==='ufo';ball.scale.setScalar(ev==='big'?2.5:1)}
 const BENCH=['Tiến','Lộc','Thọ','Mạnh','Cảnh'];
 let extra=0;const MORE=['Phong','Trung','Hiếu','Khánh','Bảo','Thắng'];
-function swap(g,nn){if(sub||(!g&&!subs))return;const p=g||me,name=nn?nn:g?(W?['Diễm','Trúc','Hiền','Khuê','Bảo','Thắm']:MORE)[extra++%6]:(W?['Tiên','Lộc','Thư','Mai','Cúc']:BENCH)[--subs];sub={p,t:0,x:p.position.x,z:p.position.z,name,done:0,board:!street};if(!street)showBoard(p.i+1,12+(extra+5-subs)%11);own=null;msg=(g?'Người ghi bàn rời sân, ':'Thay người: ')+name+' vào sân'}
+function swap(g,nn){if(sub||(!street&&!nn&&!subs))return;const p=g||me,name=nn||BN[0].shift()||BENCH[extra++%5];if(!nn&&subs)subs--;sub={p,t:0,x:p.position.x,z:p.position.z,name,done:0,board:!street};if(!street)showBoard(p.i+1,12+(extra+5-subs)%11);own=null;msg=(g?'Người ghi bàn rời sân, ':'Thay người: ')+name+' vào sân'}
 function scene(dt){const q=sub,p=q.p;q.t+=dt;const tx=q.t<3?0:q.x,tz=q.t<3?-HZ:q.z,dx=tx-p.position.x,dz=tz-p.position.z;move(p,...Math.hypot(dx,dz)>.4?[dx,dz]:[0,0],13,dt);
 if(q.t>=3&&!q.done){q.done=1;p.remove(p.tag);tag(p,q.name);p.tag.visible=!!opt.names;p.yc=0;p.role=p.role||0;p.scale.y=.85+Math.random()*.45;p.st=mk(BENCHR[q.name]||72,groupOf(p.i)===0?0:p.i,p.i+3)}
 if(q.t>6){sub=null;msg=''}}
@@ -361,7 +366,7 @@ const map=document.createElement('canvas');map.width=150;map.height=90;map.style
 const px=x=>(x*30/HX+30)*2.5,pz=z=>(z*18/HZ+18)*2.5;
 function dot(p,c,n){mx.fillStyle=c;mx.beginPath();mx.arc(px(p.x),pz(p.z),n,0,7);mx.fill()}
 const who=document.createElement('div');who.style.cssText='position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font:700 13px system-ui;background:#000a;padding:1px 8px;border-radius:6px;white-space:nowrap;pointer-events:none';g.appendChild(who);
-function radar(){gkUI();who.style.display=map.style.display==='none'||mode==='coach'?'none':'';const t=me.nm?me.nm+(me.st&&me!==lock?' ('+me.st.ovr+')':'')+' · '+SKILLS[skillOf(me)]:'';if(who.textContent!==t)who.textContent=t;mx.clearRect(0,0,150,90);mx.fillStyle='#fff6';mx.fillRect(75,0,1,90);reds.forEach(p=>dot(p.position,'#ff5a5f',3));blues.forEach(p=>dot(p.position,'#4ea8ff',3));dot(me.position,'#ffe600',4);dot(ball.position,'#fff',2)}
+function radar(){gkUI();ratingBox();who.style.display=map.style.display==='none'||mode==='coach'?'none':'';const t=me.nm?me.nm+(me.st&&me!==lock?' ('+me.st.ovr+')':'')+' · '+SKILLS[skillOf(me)]:'';if(who.textContent!==t)who.textContent=t;mx.clearRect(0,0,150,90);mx.fillStyle='#fff6';mx.fillRect(75,0,1,90);reds.forEach(p=>dot(p.position,'#ff5a5f',3));blues.forEach(p=>dot(p.position,'#4ea8ff',3));dot(me.position,'#ffe600',4);dot(ball.position,'#fff',2)}
 map.onpointerdown=e=>{const b=map.getBoundingClientRect();let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;if(rot)[x,y]=[y,-x];x/=.7;y/=.7;if(FLIP)x=-x;
 const d=p=>Math.hypot(px(p.position.x)-75-x,pz(p.position.z)-45-y);me=reds.reduce((m,p)=>d(p)<d(m)?p:m)};
 function audio(){if(!opt.sound)return null;AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();return AC}
@@ -427,7 +432,7 @@ el('button','Chơi tiếp',menu).onclick=()=>show(false);
 (x=>(x.className='match',x))(el('button','Thay cầu thủ đang chọn',menu)).onclick=()=>{show(false);if(intro<=0&&wait<=0)swap()};
 (x=>(x.className='match',x))(el('button','Đá lại',menu)).onclick=()=>{intro=8;subs=5;a=b=0;time=opt.len;wait=0;msg='';cheer=null;reset();show(false)};
 const mb=el('button','Menu',g);mb.style.cssText+=';position:absolute;right:8px;top:8px';mb.onclick=()=>show(true);g.appendChild(menu);apply();
-const TEAMS=['Hà Nội','Sài Gòn','Đà Nẵng','Hải Phòng','Cần Thơ','Huế','Nha Trang','Vinh','Đà Lạt','Quy Nhơn','Vũng Tàu','Thanh Hóa','Nam Định','Pleiku','Hạ Long','Cà Mau','Biên Hòa','Thái Nguyên','Buôn Ma Thuột','Phan Thiết','Bắc Ninh','Long Xuyên','Rạch Giá','Mỹ Tho','Tam Kỳ','Đồng Hới','Sa Pa','Lạng Sơn','Hội An','Tây Ninh','Bến Tre'];
+let DOM=null,TEAMS=['Hà Nội','Sài Gòn','Đà Nẵng','Hải Phòng','Cần Thơ','Huế','Nha Trang','Vinh','Đà Lạt','Quy Nhơn','Vũng Tàu','Thanh Hóa','Nam Định','Pleiku','Hạ Long','Cà Mau','Biên Hòa','Thái Nguyên','Buôn Ma Thuột','Phan Thiết','Bắc Ninh','Long Xuyên','Rạch Giá','Mỹ Tho','Tam Kỳ','Đồng Hới','Sa Pa','Lạng Sơn','Hội An','Tây Ninh','Bến Tre'];
 const CUPS={4:['Cúp Đồng','#cd7f32'],8:['Cúp Bạc','#cfd8dc'],16:['Cúp Vàng','#ffd23f'],32:['Cúp Kim Cương','#7df9ff']};
 const cup=n=>'<svg width="90" height="90" viewBox="0 0 100 100" fill="'+CUPS[n][1]+'" stroke="'+CUPS[n][1]+'" stroke-width="6"><path d="M28 12h44v24q0 24-22 26-22-2-22-26z"/>'+(n>4?'<path fill="none" d="M28 20H12q0 24 22 26M72 20h16q0 24-22 26"/>':'')+'<path d="M45 60h10v18h16v10H29V78h16z"/>'+(n>8?'<circle cx="50" cy="5" r="'+(n>16?6:3)+'"/>':'')+'</svg>';
 const store=(k,v)=>{if(W)k='w_'+k;try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
@@ -476,12 +481,12 @@ function dealScene(dt){deal.t+=dt;const u=deal.t,shake=u>2.5;desk.visible=true;
 [boss,guest].forEach(q=>q.arms.forEach(m=>m.rotation.set(0,0,0)));
 if(shake)boss.arms[1].rotation.z=guest.arms[0].rotation.z=1.35+Math.sin(u*9)*.15;else guest.arms[1].rotation.z=1+Math.sin(u*14)*.12;
 C.position.set(Math.sin(u*.4)*1.5,2.4,13);C.lookAt(0,1.1,8)}
-function main(){if(KIT){KIT=null;gender()}rlRestore();RL=null;mode='';deal=null;duo=false;tun=fight=rep=null;page('<h1>Bóng đá '+(W?'nữ':'nam')+'</h1><p>Chọn chế độ chơi</p>'+btnH('quick','Đá nhanh',1)+btnH('two','👥 2 người',1)+btnH('cupm','🏆 Giải đấu',1)+'<br>'+btnH('rl:home','🌱 Real Life',1)+btnH('pro','👟 Sự nghiệp cầu thủ',1)+btnH('yard','🩴 Sân bê tông',1)+btnH('coach','📋 Huấn luyện viên',1)+'<br>'+btnH('ed:list:0','✏️ Chỉnh sửa')+btnH('set','⚙️ Cài đặt và chọn sân')+btnH('top','Đổi nam / nữ')+btnH('guide','📖 Hướng dẫn chơi'))}
+function main(){if(KIT||window.MK){KIT=null;window.MK=null;gender()}rlRestore();RL=null;mode='';deal=null;duo=false;tun=fight=rep=null;page('<h1>Bóng đá '+(W?'nữ':'nam')+'</h1><p>Chọn chế độ chơi</p>'+btnH('quick','Đá nhanh',1)+btnH('two','👥 2 người',1)+btnH('cupm','🏆 Giải đấu',1)+'<br>'+btnH('rl:home','🌱 Real Life',1)+btnH('pro','👟 Sự nghiệp cầu thủ',1)+btnH('yard','🩴 Sân bê tông',1)+btnH('coach','📋 Huấn luyện viên',1)+'<br>'+btnH('ed:list:0','✏️ Chỉnh sửa')+btnH('set','⚙️ Cài đặt và chọn sân')+btnH('top','Đổi nam / nữ')+btnH('guide','📖 Hướng dẫn chơi'))}
 function controls(on){g.querySelectorAll('.b').forEach(e=>e.style.display=on?'':'none');pad.style.display=on?'':'none'}
 function setPlayer(on){if(on)to100();reds.forEach((p,i)=>{if(!RED.includes(p)){const o=p.orig;S.remove(p);reds[i]=o;o.visible=true}});lock=null;spdK=shotK=passK=stmK=driK=tckK=1;
 if(!on)return;const i=Math.min(PL.pos,reds.length-1),p=player(KIT?KIT[0]:PL.shirt,0,PL);tag(p,PL.num+' '+PL.name);p.fem.visible=W;p.i=i;p.scale.set(PL.build,PL.h/178,PL.build);p.orig=reds[i];reds[i].visible=false;reds[i]=p;lock=p;proInit();addNumber(p,PL.num);spdK=.85+PL.spd*.003;shotK=.85+(PL.sht+(PL.items.boots?10:0))*.003;passK=.85+PL.pas*.003;driK=.94+PL.dri*.0012;tckK=1.4-PL.def*.008;stmK=(1.3-PL.stm*.006)*(PL.fit<40?1.4:1);p.st={spd:PL.spd,sht:PL.sht,pas:PL.pas,def:PL.def,iq:PL.iq,ovr:ovr()}}
 var FOE=80;
-function play(m,foe,lv){FOE=Math.round((lv-.8)*100+55);et=0;mentality=0;tun=null;all().forEach(p=>p.role=0);for(const o of[keys,keys2,hit2])for(const k in o)o[k]=0;street=m==='street';setPlayer(false);setPitch();KIT=m==='pro'&&PL.club?kitsFor(foe):null;gender();deal=null;newStats();fsReset();YARD=null;waiters.forEach((w,i)=>retag(w,queueK[i]));walk=null;walker.visible=auto_.visible=false;buildScene();queue=[];champP.visible=prize.visible=false;pickI=null;all().forEach(p=>{p.yc=0;p.out=false});unsure=false;mode=m;TB=foe;TA=m==='quick'||street?'Bạn':G&&m!=='pro'?G.name:'Đội Bạn';opt.lv=lv;setPlayer(m==='pro');if(m==='coach')lock=dummy;controls(m!=='coach');map.style.display=sb.style.display='';if(m==='coach'){club();reds.forEach((p,i)=>{const q=G.sq[opt.futsal?[0,2,6,8,9][i]:i];p.remove(p.tag);tag(p,q.n)});spdK=1}a=b=0;time=opt.len;wait=0;msg='';evm='';cheer=null;intro=street?0:8;subs=5;setRatings(FOE);reset();apply();if(street&&reds.length<3)lock=reds[1];if(street)me=reds[1];flag.visible=false;if(duo){TA='Người 1';TB='Người 2';me2=blues[blues.length-2]}home.style.display=menu.style.display='none';paused=false;if(!street){startTunnel(m==='cup'&&G.alive.length===2);lineup()}}
+function play(m,foe,lv){FOE=Math.round((lv-.8)*100+55);et=0;mentality=0;tun=null;all().forEach(p=>p.role=0);for(const o of[keys,keys2,hit2])for(const k in o)o[k]=0;street=m==='street';unSquad();setPlayer(false);setPitch();KIT=m==='pro'&&PL.club?kitsFor(foe):null;window.MK=window.matchKits?matchKits(m,foe):null;gender();deal=null;newStats();fsReset();YARD=null;waiters.forEach((w,i)=>retag(w,queueK[i]));walk=null;walker.visible=auto_.visible=false;buildScene();queue=[];champP.visible=prize.visible=false;pickI=null;all().forEach(p=>{p.yc=0;p.out=false});unsure=false;mode=m;TB=foe;TA=m==='quick'&&QK&&!duo?QK.a:m==='quick'||street?'Bạn':G&&m!=='pro'?G.name:'Đội Bạn';opt.lv=lv;setPlayer(m==='pro');if(m==='pro'&&lock&&window.MK&&MK[0]){paint(lock,MK[0]);addNumber(lock,PL.num)}if(m==='coach')lock=dummy;controls(m!=='coach');map.style.display=sb.style.display='';if(m==='coach'){club();reds.forEach((p,i)=>{const q=G.sq[opt.futsal?[0,2,6,8,9][i]:i];p.remove(p.tag);tag(p,q.n)});spdK=1}a=b=0;time=opt.len;wait=0;msg='';evm='';cheer=null;intro=street?0:8;subs=5;setRatings(FOE);reset();apply();if(street&&reds.length<3)lock=reds[1];if(street)me=reds[1];flag.visible=false;if(duo){TA='Người 1';TB='Người 2';me2=blues[blues.length-2]}squadNames(m,foe);benches(foe);home.style.display=menu.style.display='none';paused=false;if(!street){startTunnel(m==='cup'&&G.alive.length===2);lineup()}}
 const sim=(x,y)=>[0,1].map(k=>Math.floor(Math.random()*Math.random()*(k?y:x)/14));
 const rnd=a=>a.slice().sort(()=>Math.random()-.5);
 function newG(type,n){const t=[{n:'Đội Bạn',r:75}].concat(rnd(TEAMS).slice(0,n-1).map(x=>({n:x,r:55+Math.random()*35|0})));t.forEach(x=>Object.assign(x,{p:0,w:0,d:0,l:0,f:0,a:0}));
@@ -512,7 +517,7 @@ function readPL(){const made=!!PL.created||PL.games>0;F_.forEach(([k])=>{const e
 const cl=(k,x,y)=>PL[k]=Math.max(x,Math.min(y,Math.round(PL[k])));cl('num',1,99);cl('h',150,205);let left=350;if(!made)STN.forEach(([k],i)=>{cl(k,10,Math.min(100,left-(4-i)*10));left-=PL[k]});PL.s100=1;PL.created=1;store('pl',PL)}
 function finish(s){if(mode==='real')return rlFinish(s);if(duo){page('<h1>Hết trận '+s[0]+'–'+s[1]+'</h1>'+btnH('two','Đá lại')+btnH('main','Menu chính'));return}if(mode==='pro'&&!s.done){PL.games++;PL.cer=[];grow(s);const l=PL.cer;PL.cer=[];proAfter(s,lastPro);if(l.length){s.done=1;return ceremony(l,()=>finish(s))}s.done=1}if(mode==='pro'){page('<h1>Hết trận '+s[0]+'–'+s[1]+'</h1><p>Sự nghiệp: '+PL.games+' trận, '+PL.goals+' bàn</p>'+(PL.news?'<h3>'+PL.news+'</h3>':'')+(PL.trained?'':btnH('p:pitch','🏋️ Tập trên sân'))+btnH('career','Về trung tâm sự nghiệp')+btnH('main','Menu chính'))}else if(YARD&&mode==='street')page('<h1>Hết trận '+s[0]+'–'+s[1]+'</h1>'+btnH('yd:go','Đá lại')+btnH('yd:open','Đổi đội')+btnH('main','Menu chính'));else if(mode==='quick'||mode==='street')page('<h1>Hết trận '+s[0]+'–'+s[1]+'</h1>'+btnH(mode,'Đá lại')+btnH('main','Menu chính'));else{record(s);view()}}
 home.onclick=e=>{const d=e.target.closest('button');if(!d)return;const[k,x,n]=d.dataset.a.split(':');if(k==='rl')return rlAct(x,n);if(k==='ed')return edAct(x,+n,d.dataset.a.split(':')[3]);if(k==='yd')return yardAct(x,n);
-if(k==='career')career();if(k==='awards'){party=null;view()}if(k==='main')main();if(k==='men')setW(false);if(k==='women')setW(true);if(k==='top')top_();if(k==='offer')offer(+x);if(k==='done'){deal=null;office()}if(k==='set'){menu.style.display='block';scope()}if(k==='kick'){home.style.display='none';paused=false}if(k==='slot')slot(+x);if(k==='next')nextAward();if(k==='back')view();if(k==='office')office();if(['buy','train','scout','seat'].includes(k))manage(k,+x);if(k==='edit')creator();if(k==='up'&&PL.pts>0&&PL[x]<100){PL.pts--;PL[x]=Math.min(100,PL[x]+3);store('pl',PL);career()}if(k==='quick'){duo=false;play('quick','Máy',1)}if(k==='two')page('<h1>2 người chung máy</h1><p><b>Người 1 (đỏ)</b>: WASD chạy, F chuyền, G sút, T chọc khe, H tạt, V xoạc, R đổi người, Shift trái tăng tốc<br><b>Người 2 (xanh)</b>: phím mũi tên, K chuyền, L sút, O chọc khe, J xoạc, I đổi người, Shift phải hoặc Enter tăng tốc<br><small>Cần bàn phím hoặc 2 tay cầm. Nút cảm ứng chỉ điều khiển người 1. Ném biên, phạt đền của đội xanh do máy đá.</small></p>'+btnH('two2','Vào trận',1)+'<br>'+btnH('main','Quay lại'));if(k==='two2'){duo=true;play('quick','Người 2',1)}if(k==='tclose')tacClose();if(k==='tp')tacSlot(+x);if(k==='tsub'){const p=reds[tacPick];tacClose();swap(p)}if(k==='yard')page('<h1>Sân bê tông</h1><p>Thua một bàn là phải ra cho bạn khác vào</p>'+btnH('sv:1','1 vs 1',1)+btnH('sv:3','3 vs 3',1)+(W?'':'<br>'+btnH('yd:open','👥 Chọn đội',1))+'<br>'+btnH('main','Quay lại'));if(k==='sv'){opt.sv=+x;play('street','Máy',1)}if(k==='street')play('street','Máy',1);if(k==='cont2'){const f=after;after=null;f()}if(k==='cupm')choose('cup');if(k==='coach')choose('league');if(k==='pro')PL.games||PL.created?career():creator();
+if(k==='career')career();if(k==='awards'){party=null;view()}if(k==='main')main();if(k==='men')setW(false);if(k==='women')setW(true);if(k==='top')top_();if(k==='offer')offer(+x);if(k==='done'){deal=null;office()}if(k==='set'){menu.style.display='block';scope()}if(k==='kick'){home.style.display='none';paused=false}if(k==='slot')slot(+x);if(k==='next')nextAward();if(k==='back')view();if(k==='office')office();if(['buy','train','scout','seat'].includes(k))manage(k,+x);if(k==='edit')creator();if(k==='up'&&PL.pts>0&&PL[x]<100){PL.pts--;PL[x]=Math.min(100,PL[x]+3);store('pl',PL);career()}if(k==='quick'){duo=false;quickPick()}if(k==='qgo')quickGo();if(k==='qedit')sqEdit(x);if(k==='qsave')sqSave(x);if(k==='qreset')sqSave(x,1);if(k==='qdef'){QK=null;duo=false;play('quick','Máy',1)}if(k==='two')page('<h1>2 người chung máy</h1><p><b>Người 1 (đỏ)</b>: WASD chạy, F chuyền, G sút, T chọc khe, H tạt, V xoạc, R đổi người, Shift trái tăng tốc<br><b>Người 2 (xanh)</b>: phím mũi tên, K chuyền, L sút, O chọc khe, J xoạc, I đổi người, Shift phải hoặc Enter tăng tốc<br><small>Cần bàn phím hoặc 2 tay cầm. Nút cảm ứng chỉ điều khiển người 1. Ném biên, phạt đền của đội xanh do máy đá.</small></p>'+btnH('two2','Vào trận',1)+'<br>'+btnH('main','Quay lại'));if(k==='two2'){duo=true;play('quick','Người 2',1)}if(k==='tclose')tacClose();if(k==='tp')tacSlot(+x);if(k==='tsub'){const p=reds[tacPick];tacClose();swap(p)}if(k==='yard')page('<h1>Sân bê tông</h1><p>Thua một bàn là phải ra cho bạn khác vào</p>'+btnH('sv:1','1 vs 1',1)+btnH('sv:3','3 vs 3',1)+(W?'':'<br>'+btnH('yd:open','👥 Chọn đội',1))+'<br>'+btnH('main','Quay lại'));if(k==='sv'){opt.sv=+x;play('street','Máy',1)}if(k==='street')play('street','Máy',1);if(k==='cont2'){const f=after;after=null;f()}if(k==='cupm')choose('cup');if(k==='coach')choose('league');if(k==='pro')PL.games||PL.created?career():creator();
 if(k==='new'){newG(x,+n);view()}if(k==='cont'){G=store(x);view()}if(k==='start'){readPL();if(PL.clubPicked)hub('home');else clubPage()}if(k==='start2')proPlay(PL.natNow);if(k==='p')proAct(x,n);if(k==='season')nextSeason();if(k==='guide')guide();
 if(k==='fast'){const q=pairs().find(q=>q[0]===0),m=sim(G.t[0].r,G.t[q[1]].r);for(let n=0;n<m[0];n++){const x=5+Math.random()*6|0;addG(G.sq[x].n+' (Đội Bạn)');if(Math.random()<.7)addA(G.sq[5+(x-5+1+(Math.random()*5|0))%6].n+' (Đội Bạn)')}record(m);view()}
 if(k==='go'){const foe=G.t[pairs().find(q=>q[0]===0)[1]];play((G.slot||G.type)==='cup'?'cup':'coach',foe.n,.8+(foe.r-55)/100)}};
@@ -630,7 +635,7 @@ recolor(champP,m.k?0x1d4ed8:0xd62828);
 ceremony([{k:'motm',title:'🏅 MOTM · Cầu thủ của trận đấu',name:m.n,note:(m.k?TB:TA)+' · '+m.r.toFixed(1)+' điểm · '+m.g+' bàn, '+m.a+' kiến tạo, '+m.sv+' cứu thua'}],()=>{recolor(champP,0xd62828);done()})}
 
 // --- hiệp phụ (đấu cúp)
-function extraTime(){if(mode!=='cup'||et||a!==b)return false;et=1;time=opt.len/3;half=2;msg='';cheer=null;reset();msg='⏱ Hiệp phụ';return true}
+function extraTime(){if(mode!=='cup'||et||a!==b)return false;et=1;subs++;subsB++;time=opt.len/3;half=2;msg='';cheer=null;reset();msg='⏱ Hiệp phụ';return true}
 
 // --- quay chậm bàn thắng
 
@@ -789,7 +794,7 @@ view_(0,148,[6.2,1.35*h,0],[0,1.1*h,0],27);view_(152,148,[3.1,1.86*h,0],[0,1.83*
 
 // ===== SỰ NGHIỆP CẦU THỦ =====
 const ATTR=[['spd','Tốc độ','chạy nhanh hơn'],['sht','Sút','bóng đi mạnh hơn'],['pas','Chuyền','đường chuyền căng hơn'],['def','Thủ','cướp bóng dễ hơn, xoạc ít lỗi'],['iq','Tư duy','khó bị cướp bóng hơn'],['dri','Rê bóng','giữ bóng chạy nhanh hơn'],['stm','Thể lực','lâu hụt hơi hơn']];
-const CLUBS=[['Cà Mau',58,1],['Tây Ninh',62,2],['Huế',66,3],['Cần Thơ',69,4],['Đà Nẵng',73,6],['Hải Phòng',76,8],['Sài Gòn',80,11],['Hà Nội',84,15],['Ajax (Hà Lan)',86,25],['Sevilla (Tây Ban Nha)',88,35],['Liverpool (Anh)',91,60],['Real Madrid (Tây Ban Nha)',94,90]];
+let CLUBS=[['Cà Mau',58,1],['Tây Ninh',62,2],['Huế',66,3],['Cần Thơ',69,4],['Đà Nẵng',73,6],['Hải Phòng',76,8],['Sài Gòn',80,11],['Hà Nội',84,15],['Ajax (Hà Lan)',86,25],['Sevilla (Tây Ban Nha)',88,35],['Liverpool (Anh)',91,60],['Real Madrid (Tây Ban Nha)',94,90]];
 const SHOP=[['boots','👟 Giày đinh xịn','Sút +10 khi ra sân',30],['coach','🧑‍🏫 HLV riêng','Tập luyện hiệu quả hơn 50%',60],['doc','💆 Bác sĩ thể lực','Hồi thể lực nhiều hơn mỗi trận',50],['car','🚗 Xe hơi','Tinh thần +15',80],['house','🏠 Nhà cho bố mẹ','Tinh thần +25, người hâm mộ +10',200]];
 const SPONSOR=[['Nước khoáng Sông Xanh',10,2],['Giày Tia Chớp',30,5],['Điện thoại Sao Việt',55,12],['Hãng hàng không Cánh Cò',80,25]];
 const IV=[['Phóng viên: "Bạn nghĩ gì về trận vừa rồi?"',['Công của cả đội.',{trust:6,fans:1}],['Tôi đã chơi hay nhất sân.',{fans:6,trust:-5,morale:5}],['Cảm ơn người hâm mộ!',{fans:7}]],
@@ -798,11 +803,11 @@ const IV=[['Phóng viên: "Bạn nghĩ gì về trận vừa rồi?"',['Công c�
 const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
 function to100(){if(PL.s100)return;if(PL.def==null&&PL.tck!=null)PL.def=PL.tck;for(const k of['spd','sht','pas','def','dri','stm'])if(PL[k]!=null&&PL[k]<=10)PL[k]*=10;delete PL.tck;
 if(PL.iq==null||PL.iq===50)PL.iq=Math.round(((PL.spd||50)+(PL.sht||50)+(PL.pas||50))/3);PL.s100=1}
-function proInit(){to100();const d={age:17,club:'Cà Mau',wage:1,contract:10,money:0,fit:100,morale:70,trust:50,fans:5,fame:0,pts:0,xp:0,lvl:1,a:0,motm:0,rsum:0,rn:0,dri:50,def:50,iq:50,stm:50,prog:{},items:{},log:[],past:[],feed:['Bạn ký hợp đồng đầu tiên với CLB Cà Mau.'],awards:[],caps:0,ng:0,sp:null,offers:[],iv:null,tab:'home'};
+function proInit(){to100();const d={age:17,club:W?'Hà Nội II':'Cà Mau',wage:1,contract:10,money:0,fit:100,morale:70,trust:50,fans:5,fame:0,pts:0,xp:0,lvl:1,a:0,motm:0,rsum:0,rn:0,dri:50,def:50,iq:50,stm:50,prog:{},items:{},log:[],past:[],feed:['Bạn ký hợp đồng đầu tiên với CLB '+(W?'Hà Nội II':'Cà Mau')+'.'],awards:[],caps:0,ng:0,sp:null,offers:[],iv:null,tab:'home'};
 for(const k in d)if(PL[k]==null)PL[k]=d[k];if(!PL.lg)newLeague()}
-function newLeague(){const mine=CLUBS.find(c=>c[0]===PL.club)||CLUBS[0],others=CLUBS.filter(c=>c!==mine).sort((x,y)=>Math.abs(x[1]-mine[1])-Math.abs(y[1]-mine[1])).slice(0,5);
+function newLeague(){const mine=CLUBS.find(c=>c[0]===PL.club)||CLUBS[0],others=leagueRivals(mine);
 const t=[mine,...others].map(c=>({n:c[0],r:c[1],p:0,w:0,d:0,l:0,f:0,a:0})),sc={},as={};
-t.slice(1).forEach(c=>{const n=HO[Math.random()*14|0]+' '+(Math.random()*90+10|0);c.star=n+' ('+c.n+')';c.mid=HO[Math.random()*14|0]+' '+(Math.random()*90+10|0)+' ('+c.n+')'});
+t.slice(1).forEach(c=>{const q=squadOf(c.n,PL);c.star=q[9]+' ('+c.n+')';c.mid=q[6]+' ('+c.n+')'});
 PL.lg={t,round:0,sc,as}}
 const ovr=()=>Math.round(ATTR.reduce((s,[k])=>s+(PL[k]||50),0)/ATTR.length);
 const value=()=>Math.max(1,Math.round(Math.pow(ovr()/20,3)*(PL.age<23?1.5:PL.age>31?.6:1)+PL.fame/4));
@@ -815,13 +820,13 @@ const P=(a,t)=>btnH('p:'+a,t);
 const TABS=[['home','🏠 Tổng quan'],['attr','📊 Chỉ số'],['train','🏋️ Tập luyện'],['club','📝 Hợp đồng'],['league','🏆 Giải đấu'],['nation','🇻🇳 Đội tuyển'],['shop','🛒 Cửa hàng'],['media','🎤 Truyền thông'],['goals','🎯 Mục tiêu'],['stats','📈 Thống kê'],['cabinet','🏅 Phòng truyền thống']];
 const nextFoe=()=>PL.lg.grp?PL.lg.t[PL.lg.opp??PL.lg.round+1]:PL.lg.t[1+PL.lg.round%5];
 const GOALS=()=>[['Ghi 4 bàn trong mùa',PL.sg||0,4,20],['Kiến tạo 3 lần trong mùa',PL.sa||0,3,15],['Thắng 3 trận trong mùa',PL.sw||0,3,15],['Giành MOTM 2 lần trong mùa',PL.sm_||0,2,20]];
-function hub(tab,msg){proInit();if(tab)PL.tab=tab;const T=PL.tab,foe=nextFoe();let h='';
+function hub(tab,msg){proInit();if(PL.retired)return retiredHome();if(PL.lg&&PL.lg.t.some(c=>landOf(c.n)!==landOf(PL.club)))newLeague();if(tab)PL.tab=tab;const T=PL.tab,foe=nextFoe();let h='';
 if(T==='home')h=card_('<b>'+esc(PL.name)+'</b> · số '+PL.num+' · '+PL.age+' tuổi · '+({0:'Thủ môn',2:'Hậu vệ',6:'Tiền vệ',9:'Tiền đạo'}[PL.pos]||'Tiền đạo')+'<br>CLB <b>'+PL.club+'</b> · Chỉ số <b>'+ovr()+'</b> · Giá trị <b>'+value()+' tỷ</b> · Ví <b>'+PL.money+' tỷ</b><br>'+title()+', cấp '+PL.lvl+' ('+PL.xp+'/100 XP)')+
 bar_('Thể lực',PL.fit,'#4ade80')+bar_('Tinh thần',PL.morale,'#60a5fa')+bar_('HLV tin tưởng',PL.trust,'#ffd23f')+bar_('Người hâm mộ',PL.fans,'#f472b6')+
 card_('Trận tới: '+stage()+' gặp <b>'+foe.n+'</b> (sức mạnh '+foe.r+')<br>'+P('play','⚽ Vào trận')+P('sim','⏩ Mô phỏng'))+(!PL.trained&&PL.games?card_('🏋️ Trận đã xong, ra sân tập thôi! '+P('pitch','Tập trên sân')):'')+(PL.iv!=null?card_('🎤 Phóng viên đang chờ bạn. '+P('tab:media','Trả lời')):'')+card_('<b>📰 Tin tức</b><br>'+PL.feed.join('<br>'));
 if(T==='attr')h=card_('Điểm nâng cấp: <b>'+PL.pts+'</b> (mỗi điểm +3, tối đa 100 mỗi chỉ số)')+ATTR.map(([k,l,d])=>card_(bar_(l,PL[k],'#ffd23f')+'<small>'+d+'</small>'+(PL.pts&&PL[k]<100?' '+P('up:'+k,'＋'):''))).join('')+P('look','🧍 Sửa ngoại hình');
 if(T==='train')h=card_('Sau mỗi trận được tập <b>1 buổi trên sân</b> (−15 thể lực). Tập càng tốt tiến độ càng nhanh, đủ 100% thì chỉ số +3.<br>'+(PL.trained?'Bạn đã tập xong cho trận này.':'Chọn bài tập:'))+bar_('Thể lực',PL.fit,'#4ade80')+ATTR.map(([k,l])=>card_(l+' '+PL[k]+'/100 · tiến độ '+(PL.prog[k]||0)+'% '+(!PL.trained&&PL[k]<100&&PL.fit>=20?'<br>'+P('drill:'+k,'🎮 Tự tập')+P('auto:'+k,'🤖 Máy tập'):''))).join('')+(!PL.trained?P('rest','😴 Nghỉ ngơi (+30 thể lực)'):'');
-if(T==='club')h=card_('CLB <b>'+PL.club+'</b><br>Lương <b>'+PL.wage+' tỷ/trận</b> · còn <b>'+PL.contract+'</b> trận · giá trị '+value()+' tỷ<br>'+P('raise','💰 Xin tăng lương')+P('renew','✍️ Gia hạn 10 trận')+'<br>'+P('clubs','👕 Chọn CLB khoác áo'))+
+if(T==='club')h=card_('CLB <b>'+PL.club+'</b><br>Lương <b>'+PL.wage+' tỷ/trận</b> · còn <b>'+PL.contract+'</b> trận · giá trị '+value()+' tỷ<br>'+P('raise','💰 Xin tăng lương')+P('renew','✍️ Gia hạn 10 trận')+'<br>'+P('clubs','👕 Chọn CLB khoác áo')+(PL.age>=30?P('retire','🎤 Giải nghệ'):''))+card_('<b>Đội hình</b><br><small>'+squadOf(PL.club,PL).map(esc).join(', ')+'</small>')+(PL.moves&&PL.moves.length?card_('<b>Chuyển nhượng mới</b><br><small>'+PL.moves.map(esc).join('<br>')+'</small>'):'')+
 card_('<b>Lời mời chuyển nhượng</b><br>'+(PL.offers.length?PL.offers.map((o,i)=>o.c+': lương '+o.w+' tỷ '+P('sign:'+i,'Ký')).join('<br>'):'Chưa có. Đá hay và được biết đến nhiều hơn thì đội lớn sẽ hỏi.'));
 if(T==='league'){h=fmtBtn()+careerTable()+tops(PL.lg.sc,PL.lg.as)}
 if(T==='nation'){const ok=ovr()>=62||PL.fame>=40;h=card_('<b>Đội tuyển Việt Nam</b><br>Khoác áo '+PL.caps+' lần, '+PL.ng+' bàn<br>'+(ok?'Bạn được triệu tập!<br>'+P('nation','Đá giao hữu quốc tế'):'Cần chỉ số 62 hoặc danh tiếng 40. Hiện tại: chỉ số '+ovr()+', danh tiếng '+PL.fame+'.'))}
@@ -832,8 +837,101 @@ if(T==='goals')h=card_('Mục tiêu HLV giao, thưởng cuối mùa')+GOALS().ma
 if(T==='stats')h=card_('Trận <b>'+PL.games+'</b> · Bàn <b>'+PL.goals+'</b> · Kiến tạo <b>'+PL.a+'</b> · MOTM <b>'+PL.motm+'</b><br>Điểm trung bình <b>'+(PL.rn?(PL.rsum/PL.rn).toFixed(2):'–')+'</b> · Mùa này: '+(PL.sg||0)+' bàn, '+(PL.sa||0)+' kiến tạo')+
 card_('<b>10 trận gần nhất</b>'+(PL.log.length?'<table><tr><td>Đối thủ<td>Tỉ số<td>Bàn<td>KT<td>Điểm</tr>'+PL.log.map(m=>'<tr><td>'+m.foe+'<td>'+m.s+'<td>'+m.g+'<td>'+m.a+'<td><b>'+m.r.toFixed(1)+'</b></tr>').join('')+'</table>':'<br>Chưa đá trận nào.'))+card_('<b>Các mùa đã qua</b><br>'+(PL.past.join('<br>')||'Chưa có.'));
 if(T==='cabinet')h=card_('<b>Danh hiệu</b><br>'+(PL.awards.join('<br>')||'Tủ còn trống. Vô địch giải, giành Quả Bóng Vàng hoặc Kopa để lấp đầy.'))+card_(seasonInfo());
-page('<div style="position:sticky;top:-14px;background:#0b2417;padding:4px;z-index:2">'+TABS.map(([k,l])=>'<button data-a="p:tab:'+k+'" style="margin:2px;padding:5px 8px;font-size:12px'+(k===T?';background:#ffd23f':'')+'">'+l+'</button>').join('')+btnH('main','✕ Thoát')+'</div>'+(msg?'<p><b>'+msg+'</b></p>':'')+h);save()}
-function proPlay(nat){proInit();const f=nextFoe();PL.natNow=nat?1:0;const foe=nat?['Thái Lan','Indonesia','Malaysia','Nhật Bản','Hàn Quốc'][Math.random()*5|0]:f.n;lastPro=null;play('pro',foe,nat?1.05:.8+(f.r-55)/100);TA=nat?'Việt Nam':PL.club}
+page('<div style="position:sticky;top:-14px;background:#0b2417;padding:4px;z-index:2">'+TABS.map(([k,l])=>'<button data-a="p:tab:'+k+'" style="margin:2px;padding:5px 8px;font-size:12px'+(k===T?';background:#ffd23f':'')+'">'+l+'</button>').join('')+btnH('kit:open:me','👕 Trang phục')+btnH('main','✕ Thoát')+'</div>'+(msg?'<p><b>'+msg+'</b></p>':'')+h);save()}
+// ===== ĐỘI HÌNH THEO CLB, CHUYỂN NHƯỢNG, GIẢI NGHỆ =====
+let SQ_REAL={'Bayern':'Neuer,Laimer,Upamecano,Tah,Davies,Kimmich,Pavlović,Olise,Musiala,Kane,Luis Díaz',
+'PSG':'Chevalier,Hakimi,Marquinhos,Pacho,Nuno Mendes,Vitinha,João Neves,Fabián Ruiz,Doué,Dembélé,Kvaratskhelia',
+'Inter':'Sommer,Dumfries,Akanji,Bastoni,Dimarco,Barella,Çalhanoğlu,Mkhitaryan,Sučić,Lautaro,Thuram','Man City':'Donnarumma,Nunes,Dias,Gvardiol,Aït-Nouri,Rodri,Reijnders,Foden,Cherki,Haaland,Doku',
+'Arsenal':'Raya,Timber,Saliba,Gabriel,Calafiori,Rice,Zubimendi,Ødegaard,Saka,Gyökeres,Martinelli',
+'Chelsea':'Sánchez,James,Chalobah,Colwill,Cucurella,Caicedo,Enzo,Palmer,Neto,João Pedro,Garnacho',
+'Man United':'Lammens,Dalot,De Ligt,Martínez,Shaw,Casemiro,Mainoo,Bruno Fernandes,Mbeumo,Šeško,Cunha',
+'Tottenham':'Vicario,Porro,Romero,Van de Ven,Udogie,Bentancur,Palhinha,Simons,Kudus,Solanke,Richarlison',
+'Barcelona':'J.García,Koundé,Cubarsí,E.García,Balde,Pedri,De Jong,Fermín,Lamine Yamal,Lewandowski,Raphinha',
+'Atlético':'Oblak,Llorente,Le Normand,Hancko,Ruggeri,Barrios,Koke,Baena,Simeone,J.Álvarez,Griezmann','Ajax':'Pasveer,Rensch,Šutalo,Baas,Wijndal,Klaassen,Taylor,Fitz-Jim,Berghuis,Brobbey,Weghorst',
+'Sevilla':'Nyland,Carmona,Badé,Nianzou,Pedrosa,Sow,Agoumé,Juanlu,Vargas,Isaac,Ejuke',
+'Liverpool':'Alisson,Frimpong,Konaté,Van Dijk,Kerkez,Gravenberch,Mac Allister,Szoboszlai,Wirtz,Isak,Ekitike',
+'Real Madrid':'Courtois,Alexander-Arnold,Militão,Huijsen,Carreras,Valverde,Tchouaméni,Bellingham,Güler,Mbappé,Vinícius',
+'Yokohama':'Iikura,Kato,Hatanaka,Quiñónes,Nagato,Kida,Watanabe,Amano,Yan,Uenaka,Miyaichi',
+'Thái Lan':'Patiwat,Nicholas,Pansa,Elias,Theerathon,Weerathep,Sarach,Chanathip,Supachok,Supachai,Suphanat',
+'Indonesia':'Paes,Sandy,Idzes,Hubner,Verdonk,Haye,Ivar,Marselino,Egy,Struick,Romeny',
+'Malaysia':'Syihan,Davies,Cools,Feroz,Corbin,Endrick,Safawi,Arif,Faisal,Morales,Holgado',
+'Nhật Bản':'Z.Suzuki,Sugawara,Itakura,Tomiyasu,Ito,Endo,Morita,Kubo,Mitoma,Ueda,Minamino',
+'Hàn Quốc':'Jo H.W,Seol Y.W,Kim Min-jae,Cho Y.M,Lee T.S,Hwang I.B,Paik S.H,Lee Kang-in,Lee J.S,Son,Hwang H.C'};
+const vnName=(club,i)=>{const a=['Nguyễn','Trần','Lê','Phạm','Hoàng','Vũ','Đặng','Bùi','Đỗ','Phan'],b=['An','Bảo','Công','Duy','Hậu','Khoa','Lâm','Minh','Nhật','Phát','Quang','Sang','Tâm','Vũ','Đức','Hải','Tuấn','Long','Thịnh','Toàn','Trọng','Vinh'];let h=7;for(const c of club)h=(h*31+c.charCodeAt(0))%9973;if(W)return a[(h+i*3)%a.length]+' Thị '+HOW[(h+i*5)%HOW.length];return a[(h+i*3)%a.length]+' '+b[(h+i*5)%b.length]};
+const clubKey=n=>String(n||'').replace(/^Lò đào tạo |^U\d+ | FC$| \(.*\)$/g,'');
+const holder=()=>rlKeep?RL:PL;
+function squadOf(name,H){H=H||holder();const k=clubKey(name),own_=customSq()[k];if(own_)return own_.slice();if(W&&H.sqv!==2){H.sq2={};H.moves=[];H.sqv=2}H.sq2=H.sq2||{};return H.sq2[k]=H.sq2[k]||clubNames(k)}
+function unSquad(){reds.concat(blues).forEach(p=>{if(p.base){retag(p,p.base);p.base=null}})}
+function squadNames(m,foe){const q=m==='quick'&&QK&&!duo;if(street||(!q&&m!=='pro'&&m!=='real'))return;const mine=q?QK.a:rlKeep?(RL.club||'Đội trẻ'):PL.natNow?'Việt Nam':PL.club;
+[reds,blues].forEach((t,k)=>{const sq=squadOf(k?foe:mine,q?{}:null);t.forEach((p,i)=>{if(p===lock)return;const n=sq[(k?BORD:ORD)[i]];if(n){p.base=p.base||p.nm;retag(p,n)}})})}
+// đổi người cùng vị trí giữa hai CLB
+function transfers(H){const all_=CLUBS.filter(c=>!landOf(c[0])).map(c=>[c[0],c[1]]).concat(...Object.values(LG)),mine=clubKey(H.club),out=[];all_.forEach(c=>squadOf(c[0],H));
+for(let n=0;n<8;n++){const a=n<2&&all_.find(c=>c[0]===mine)||all_[Math.random()*all_.length|0],near=all_.filter(c=>c!==a&&!landOf(c[0])===!landOf(a[0])&&Math.abs(c[1]-a[1])<=10);if(!near.length)continue;
+const b=near[Math.random()*near.length|0],i=1+(Math.random()*10|0),x=H.sq2[a[0]],y=H.sq2[b[0]],p=x[i],q=y[i];x[i]=q;y[i]=p;out.push(p+': '+a[0]+' → '+b[0],q+': '+b[0]+' → '+a[0])}
+// thỉnh thoảng mới có một người Việt xuất ngoại, mỗi CLB ngoại tối đa một người
+if(Math.random()<.25){const vn=all_.filter(c=>!landOf(c[0])),fo=all_.filter(c=>landOf(c[0])&&!H.sq2[c[0]].some(isVN)),a=vn[Math.random()*vn.length|0],b=fo[Math.random()*fo.length|0];if(a&&b){const i=1+(Math.random()*10|0),x=H.sq2[a[0]],y=H.sq2[b[0]],p=x[i],q=y[i];if(isVN(p)){x[i]=q;y[i]=p;out.push('✈️ '+p+': '+a[0]+' → '+b[0])}}}
+H.moves=out;return out}
+// giải nghệ
+const rtCss='<style>@keyframes rtf{0%,92%{opacity:0}94%{opacity:1}}@keyframes rtu{from{opacity:0;transform:translateY(20px)}}</style>';
+const rtName=r=>r?RL.nm:PL.name;
+function retireAsk(r){page(rtCss+'<h2>🎽 '+esc(rtName(r))+' quyết định giải nghệ</h2><p>Bạn muốn thông báo thế nào?</p>'+btnH('p:press:'+r,'🎤 Họp báo')+btnH('p:post:'+r,'📱 Đăng lên điện thoại')+(r?'':btnH('p:stay:0','Đá tiếp')))}
+function retireScene(kind,r){if(r){RL.said=1;rlSave()}else{PL.retired=1;store('pl',PL)}
+const nm=esc(rtName(r)),age=r?RL.age:PL.age,goals=r?RL.g:PL.goals||0,done=btnH(r?'rl:home':'p:done:0','Tiếp tục',1);
+const say='Hôm nay, ở tuổi '+age+', tôi xin nói lời chia tay sân cỏ. Cảm ơn gia đình, đồng đội và người hâm mộ. '+goals+' bàn thắng ấy tôi sẽ không bao giờ quên.';
+if(kind==='press'){const flash=[8,28,70,88].map((x,i)=>'<span style="position:absolute;left:'+x+'%;top:'+(20+i%2*40)+'px;font-size:30px;opacity:0;animation:rtf '+(1.3+i*.4)+'s infinite">✨</span>').join('');
+page(rtCss+'<div style="position:relative;max-width:460px;margin:0 auto;background:#14213d;border-radius:10px;overflow:hidden">'+flash+'<div style="padding:8px;font-size:13px">PHÒNG HỌP BÁO</div><div style="font-size:64px">🧍</div><div style="background:#7a4a21;padding:6px;font-size:26px">🎙️🎙️🎙️ <b style="font-size:15px">'+nm+'</b> 💧</div><div style="font-size:30px;padding:8px">📸🧑‍💼🎥🧑‍💼📸</div></div><p style="max-width:460px;margin:10px auto;animation:rtu 1.5s 1s both">“'+say+'”</p><p style="animation:rtu 1s 3.5s both"><small>Phóng viên đứng dậy vỗ tay 👏👏👏</small></p>'+done)}
+else{const c=['Cảm ơn huyền thoại! 😭','Mãi yêu anh em nhé ❤️','Một thời để nhớ 👏'].map((t,i)=>'<p style="margin:4px 0;font-size:13px;animation:rtu .6s '+(2+i*.8)+'s both">💬 '+t+'</p>').join('');
+page(rtCss+'<div style="max-width:300px;margin:0 auto;background:#fff;color:#111;border:8px solid #000;border-radius:30px;padding:14px;text-align:left"><b>👤 '+nm+'</b> ✔️<p style="animation:rtu 1s both">'+say+' 🙏⚽</p><p>❤️ <b class="rtl">0</b> lượt thích</p>'+c+'</div>'+done);
+const el=home.querySelector('.rtl');let n=0;const id=setInterval(()=>{if(!el.isConnected||n>=120000)return clearInterval(id);n+=3421;el.textContent=n.toLocaleString('vi-VN')},90)}}
+function retiredHome(){page('<h1>🏁 '+esc(PL.name)+' đã giải nghệ</h1><p>Tuổi '+PL.age+' · '+(PL.goals||0)+' bàn · CLB cuối: '+esc(PL.club)+'</p>'+btnH('p:newlife:0','Tạo sự nghiệp mới')+btnH('main','Menu chính'))}
+// ===== GIẢI NƯỚC NGOÀI =====
+let LG={'Anh':[['Liverpool',91],['Man City',92],['Arsenal',92],['Chelsea',89],['Man United',87],['Tottenham',86]],
+'Tây Ban Nha':[['Real Madrid',94],['Barcelona',94],['Atlético',90],['Sevilla',88],['Villarreal',86],['Valencia',83]],
+'Hà Lan':[['Ajax',86],['PSV',87],['Feyenoord',85],['AZ',82],['Twente',80],['Utrecht',79]],
+'Nhật Bản':[['Yokohama',86],['Vissel Kobe',86],['Kawasaki',85],['Urawa Reds',84],['Kashima',85],['Gamba Osaka',82]],
+'Đức':[['Bayern',94],['Dortmund',89],['Leverkusen',89],['Leipzig',87]],'Pháp':[['PSG',94],['Marseille',87],['Monaco',86],['Lyon',85]],'Ý':[['Inter',92],['Milan',89],['Juventus',89],['Napoli',90]]};
+let NAMES={'Anh':'Smith,Jones,Walker,Wright,Hughes,Cooper,Ward,Turner,Baker,Carter,Shaw,Bennett','Tây Ban Nha':'García,López,Martín,Sánchez,Romero,Navarro,Torres,Gil,Serrano,Molina,Ortega,Rubio','Hà Lan':'De Jong,Jansen,De Vries,Bakker,Visser,Smit,Meijer,Mulder,Bos,Vos,Peters,Dekker','Nhật Bản':'Sato,Suzuki,Takahashi,Tanaka,Yamamoto,Nakamura,Kobayashi,Kato,Yoshida,Yamada,Sasaki,Matsumoto','Đức':'Müller,Schmidt,Schneider,Fischer,Weber,Meyer,Wagner,Becker,Hoffmann,Koch,Richter,Wolf','Pháp':'Martin,Bernard,Dubois,Moreau,Laurent,Simon,Michel,Leroy,Roux,Fournier,Girard,Bonnet','Ý':'Rossi,Russo,Ferrari,Esposito,Bianchi,Romano,Colombo,Ricci,Marino,Greco,Bruno,Gallo'};
+const landOf=n=>{const k=clubKey(n);return k==='Barca'?'Tây Ban Nha':Object.keys(LG).find(c=>LG[c].some(x=>x[0]===k))||''};
+const peers=n=>(LG[landOf(n)]||[]).map(x=>x[0]).filter(x=>x!==clubKey(n));
+const isVN=n=>/^(Nguyễn|Trần|Lê|Phạm|Hoàng|Vũ|Đặng|Bùi|Đỗ|Phan) /.test(n);
+const customSq=()=>store('sqc')||{};
+const clubNames=k=>{const c=customSq()[k];if(c)return c.slice();if(SQ_VN[k])return SQ_VN[k].split(',').map((n,i)=>n||vnName(k,i));if(SQ_REAL[k])return SQ_REAL[k].split(',');const l=landOf(k);if(!l)return[...Array(11)].map((_,i)=>vnName(k,i));const a=NAMES[l].split(',');let h=0;for(const c of k)h+=c.charCodeAt(0);return[...Array(11)].map((_,i)=>a[(h+i)%a.length])};
+function leagueRivals(mine){const l=landOf(mine[0]),pool=l?LG[l].filter(x=>x[0]!==clubKey(mine[0])).map(x=>[x[0]+' ('+l+')',x[1]]):CLUBS.filter(c=>c!==mine&&!landOf(c[0]));return pool.sort((x,y)=>Math.abs(x[1]-mine[1])-Math.abs(y[1]-mine[1])).slice(0,5)}
+// ===== DỰ BỊ & BẢNG ĐIỂM =====
+let BN=[[],[]],subsB=5;
+function benches(foe){const career=!!lock&&(mode==='pro'||mode==='real'),q=mode==='quick'&&!!QK&&!duo,mine=q?QK.a:rlKeep?(RL.club||'Đội trẻ'):PL.natNow?'Việt Nam':PL.club;
+BN=[0,1].map(k=>{const club=k?foe:mine,l=career||q?landOf(club):'',used=reds.concat(blues).map(p=>p.nm);
+const list=l?NAMES[l].split(',').map((n,i)=>'JMTRLDSAKBEN'[(i+k*5)%12]+'. '+n):(W?['Diễm','Trúc','Hiền','Khuê','Bảo','Thắm','Tiên','Lộc','Thư','Mai','Cúc']:k?['Phú','Quý','Đông','Tân','Lợi','Hưng','Khải','Nhân','Sinh','Đại','Thuận']:BENCH.concat(MORE));
+return list.filter(n=>!used.includes(n)).slice(0,7)});subsB=5}
+function aiSub(dt){if(street||opt.futsal||sub||!subsB||!BN[1].length||time>opt.len*.4||Math.random()>dt/(opt.len*.07))return;
+const c=blues.slice(1).filter(p=>p.visible&&p!==own&&!(duo&&p===me2)).sort((a,b)=>(a.fit??1)-(b.fit??1))[0];if(!c)return;const old=c.nm,n=BN[1].shift();subsB--;retag(c,n);c.nm=n;c.fit=1;c.fitName=n;c.yc=0;c.stun=0;
+const t='🔁 '+TB+': '+n+' vào thay '+old;msg=t;setTimeout(()=>{if(msg===t)msg=''},2500)}
+const rating=r=>Math.max(3,Math.min(10,6+r.g*1.2+r.a*.8+r.pa*.06+r.tk*.12+r.sv*.4+(r.so||0)*.15-(r.lo||0)*.1-r.f*.25-r.c*.5));
+const rbox=document.createElement('div');rbox.style.cssText='position:absolute;top:56px;right:8px;background:#000b;border-radius:8px;padding:5px 10px;text-align:right;font:600 12px system-ui;pointer-events:none;display:none';g.appendChild(rbox);
+let rbLast=6,rbArrow='',rbUntil=0;
+function ratingBox(){const on=!!lock&&lock.nm&&(mode==='pro'||mode==='real')&&map.style.display!=='none'&&home.style.display==='none';rbox.style.display=on?'':'none';if(!on)return;
+const r=rec(lock),v=rating(r),now=performance.now();if(Math.abs(v-rbLast)>.001){rbArrow=v>rbLast?'▲':'▼';rbUntil=now+1500;rbLast=v}
+const h=esc(lock.nm)+'<div style="font-size:24px;color:'+(v>=7?'#4ade80':v>=6?'#ffd23f':'#ff6b6b')+'">'+(now<rbUntil?'<small>'+rbArrow+'</small> ':'')+v.toFixed(1)+'</div>⚽'+r.g+' · 🅰️'+r.a+' · Chuyền '+r.pa+' · Đoạt '+r.tk;if(rbox.h!==h)rbox.innerHTML=rbox.h=h}
+// ===== ĐÁ NHANH: CHỌN ĐỘI =====
+let QK=null;
+let VLEAGUE=[['Công an Hà Nội',88],['Thép Xanh Nam Định',87],['Ninh Bình',85],['Thể Công - Viettel',84],['Hà Nội',84],['Công an TP.HCM',80],['Hải Phòng',76],['Thanh Hóa',74],['Hà Tĩnh',74],['SHB Đà Nẵng',72],['Sông Lam Nghệ An',72],['Hoàng Anh Gia Lai',71],['Đồng Nai',70],['Bắc Ninh',68]];
+let SQ_VN={'Công an Hà Nội':'Nguyễn Filip,Vũ Văn Thanh,Việt Anh,Adou Minh,Đoàn Văn Hậu,Quang Hải,Thành Long,Leo Artur,,Đình Bắc,Alan',
+'Hà Nội':',Xuân Mạnh,Duy Mạnh,Thành Chung,,Hùng Dũng,Hai Long,Văn Quyết,,Tuấn Hải,Văn Tùng',
+'Thể Công - Viettel':',Tiến Anh,Tiến Dũng,Thanh Bình,Tuấn Tài,,,Văn Khang,,Mạnh Dũng,',
+'Ninh Bình':'Văn Lâm,,,,,Hoàng Đức,,,,,','Thép Xanh Nam Định':'Nguyên Mạnh,,,,Hồng Duy,Tô Văn Vũ,,,,Văn Toàn,Xuân Son',
+'Công an TP.HCM':'Patrik Lê Giang,,,,,,,,,Tiến Linh,','Hải Phòng':'Đình Triệu,,,,,Việt Hưng,,,,,',
+'Hoàng Anh Gia Lai':'Trung Kiên,,,,,Ngọc Quang,,,,,','Sông Lam Nghệ An':'Văn Việt,,,,,,,,,,'};
+const qLeagues=()=>Object.assign({[W?'VĐQG nữ':'V.League']:VLEAGUE},LG);
+let qSel={la:'V.League',a:'Công an Hà Nội',lb:'Anh',b:'Liverpool'};
+function quickPick(){const L=qLeagues(),opts=(list,v)=>list.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join(''),
+box=(t,l,c)=>'<p><b>'+t+'</b><br><select id="'+l+'">'+opts(Object.keys(L),qSel[l])+'</select> <select id="'+c+'">'+opts(L[qSel[l]].map(x=>x[0]),qSel[c])+'</select></p>';
+page('<h2>Đá nhanh</h2>'+box('Đội của bạn','la','a')+box('Đối thủ (máy)','lb','b')+btnH('qgo','⚽ Ra sân')+btnH('qedit:a','✏️ Đội bạn')+btnH('qedit:b','✏️ Đối thủ')+btnH('qdef','Đá đội mặc định')+btnH('main','Quay lại'));
+home.querySelectorAll('select').forEach(e=>e.onchange=()=>{qSel[e.id]=e.value;if(e.id[0]==='l'){const c=e.id[1];qSel[c]=qLeagues()[e.value][0][0]}quickPick()})}
+function sqEdit(c){const k=qSel[c],pos=['TM','HV','HV','HV','HV','TV','TV','TV','TV','TĐ','TĐ'];
+page('<h3>Đội hình '+k+'</h3>'+clubNames(k).map((n,i)=>'<label style="display:inline-block;margin:3px">'+pos[i]+' <input data-i="'+i+'" maxlength="18" style="width:120px" value="'+esc(n)+'"></label>').join('')+'<br>'+btnH('qsave:'+c,'Lưu')+btnH('qreset:'+c,'Về mặc định')+btnH('quick','Quay lại'))}
+function sqSave(c,reset){const k=qSel[c],all_=customSq();if(reset)delete all_[k];else all_[k]=[...home.querySelectorAll('input[data-i]')].map((e,i)=>e.value.replace(/[<>&"]/g,'').trim()||vnName(k,i));store('sqc',all_);quickPick()}
+function quickGo(){const r=(l,n)=>(qLeagues()[l].find(x=>x[0]===n)||[n,80])[1];QK={a:qSel.a,b:qSel.b};duo=false;play('quick',QK.b,1+(r(qSel.lb,QK.b)-r(qSel.la,QK.a))/200)}
+function proPlay(nat){proInit();const f=nextFoe();PL.natNow=nat?1:0;const foe=nat?(W?['Thái Lan','Philippines','Úc','Nhật Bản','Hàn Quốc']:['Thái Lan','Indonesia','Malaysia','Nhật Bản','Hàn Quốc'])[Math.random()*5|0]:f.n;lastPro=null;play('pro',foe,nat?1.05:.8+(f.r-55)/100);TA=nat?'Việt Nam':PL.club}
 function offers(){PL.offers=CLUBS.filter(c=>c[0]!==PL.club&&c[1]<=ovr()+8+PL.fame/6&&c[2]>PL.wage).slice(-3).map(c=>({c:c[0],w:c[2]}))}
 // sau mỗi trận (đá thật hoặc mô phỏng)
 function proAfter(s,m){proInit();const nat=PL.natNow,win=s[0]>s[1],lg=PL.lg,me_=m||{g:0,a:0,r:6,motm:false};
@@ -853,13 +951,13 @@ for(let i=0;i<rest.length;i+=2){const x=lg.t[rest[i]],y=lg.t[rest[i+1]],r=sim(x.
 lg.round++;PL.contract--;
 if(lg.grp?lg.over:lg.round>=5){const tb=[...lg.t].sort((x,y)=>y.p-x.p||(y.f-y.a)-(x.f-x.a)||y.f-x.f),pos=lg.grp?lg.pos:tb.indexOf(lg.t[0])+1,top=o=>Object.entries(o).sort((x,y)=>y[1]-x[1])[0];
 if(pos===1)PL.awards.push('🏆 Vô địch cùng '+PL.club+' (tuổi '+PL.age+')');if(top(lg.sc)?.[0]===myName())PL.awards.push('👟 Vua phá lưới (tuổi '+PL.age+')');if(top(lg.as)?.[0]===myName())PL.awards.push('🎯 Vua kiến tạo (tuổi '+PL.age+')');
-const done_=PL.sm===0&&PL.prev;if(done_){PL.sg=PL.prev.g;PL.sw=PL.prev.w}let b=0;GOALS().forEach(([,v,mx,r])=>{if(v>=mx)b+=r});PL.money+=b;PL.past.push('Tuổi '+PL.age+': '+PL.club+' hạng '+pos+', '+(PL.sg||0)+' bàn, '+(PL.sa||0)+' kiến tạo');note('Hết mùa: '+PL.club+' hạng '+pos+'. Thưởng mục tiêu '+b+' tỷ.');if(done_)PL.sg=PL.sw=0;PL.sa=PL.sm_=0;newLeague()}
+const done_=PL.sm===0&&PL.prev;if(done_){PL.sg=PL.prev.g;PL.sw=PL.prev.w}let b=0;GOALS().forEach(([,v,mx,r])=>{if(v>=mx)b+=r});PL.money+=b;PL.past.push('Tuổi '+PL.age+': '+PL.club+' hạng '+pos+', '+(PL.sg||0)+' bàn, '+(PL.sa||0)+' kiến tạo');note('Hết mùa: '+PL.club+' hạng '+pos+'. Thưởng mục tiêu '+b+' tỷ.');if(done_)PL.sg=PL.sw=0;PL.sa=PL.sm_=0;transfers(PL);note('🔁 Kỳ chuyển nhượng vừa đóng, xem ở mục CLB.');newLeague();if(PL.age>=40)setTimeout(()=>retireAsk(0),0)}
 if(PL.contract<=0){PL.contract=10;note('Hợp đồng hết hạn, CLB tự gia hạn thêm 10 trận.')}}
 offers();save()}
 function proSim(){proInit();PL.natNow=0;const f=nextFoe(),k=ovr(),s=sim(k*.4+PL.lg.t[0].r*.6+5,f.r),g=[...Array(s[0])].filter(()=>Math.random()<.25+PL.sht*.002).length,a=[...Array(s[0]-g)].filter(()=>Math.random()<.15+PL.pas*.002).length;
 const r=Math.min(10,6+g*1.2+a*.8+(s[0]>s[1]?.4:0)+Math.random()-.5);PL.games++;PL.goals+=g;PL.sg=(PL.sg||0)+g;PL.cer=[];grow(s);const cer=PL.cer;PL.cer=[];proAfter(s,{g,a,r,motm:r>=8});
 const show_=()=>hub('home','Mô phỏng: '+s[0]+'–'+s[1]+' '+f.n+'. Bạn ghi '+g+' bàn, '+a+' kiến tạo.');if(cer.length)ceremony(cer,show_);else show_()}
-function proAct(x,n){proInit();
+function proAct(x,n){proInit();if(x==='retire')return retireAsk(0);if(x==='press'||x==='post')return retireScene(x,+n);if(x==='stay')return hub('club');if(x==='done')return retiredHome();if(x==='newlife'){PL=Object.assign({},DEF,W?{name:'Thu Hà',style:3}:{});store('pl',PL);return main()}
 if(x==='clubs')return clubPage();if(x==='pick')return pickClub(+n);if(x==='pitch')return hub('train');if(x==='drill'||x==='auto')return drillStart(n,x==='auto');
 if(x==='tab')return hub(n);if(x==='play')return proPlay();if(x==='nation')return proPlay(1);if(x==='sim')return proSim();if(x==='look')return creator();
 if(x==='up'){if(PL.pts>0&&PL[n]<100){PL.pts--;PL[n]=Math.min(100,PL[n]+3)}return hub()}
@@ -899,15 +997,17 @@ function brain(p,dt){if(!p.st)return[0,0];p.think=(p.think||0)-dt;if(p.think<=0)
 function blocked(a,b,foes){const dx=b.x-a.x,dz=b.z-a.z,L=dx*dx+dz*dz||1;return foes.filter(q=>{if(!q.visible)return false;const t=Math.max(0,Math.min(1,((q.position.x-a.x)*dx+(q.position.z-a.z)*dz)/L));return t>.1&&Math.hypot(q.position.x-a.x-dx*t,q.position.z-a.z-dz*t)<1.7}).length}
 // điểm đón đầu người đang chạy
 function lead(to,l){const t=Math.min(.8,l/20)*spdOf(to);return[Math.max(1-HX,Math.min(HX-1,to.position.x+to.v.x*t)),Math.max(1-HZ,Math.min(HZ-1,to.position.z+to.v.z*t))]}
-function aiPass(p){const k=team(p),d=k?-1:1,T=k?blues:reds,foes=k?reds:blues,mates=T.filter(m=>m!==p&&m!==T[0]&&m.visible&&m.stun<=0);if(!mates.length)return false;
+function aiPass(p,want){const k=team(p),d=k?-1:1,T=k?blues:reds,foes=k?reds:blues,mates=T.filter(m=>m!==p&&m!==T[0]&&m.visible&&m.stun<=0);if(!mates.length)return false;
 const score=m=>{const l=Math.hypot(m.position.x-p.position.x,m.position.z-p.position.z),free=Math.min(8,...foes.filter(q=>q.visible).map(q=>q.position.distanceTo(m.position)));return m.position.x*d*.6+free*1.5-blocked(p.position,m.position,foes)*14-Math.abs(l-12)*.4};
-const to=mates.reduce((a,b)=>score(b)>score(a)?b:a),[tx,tz]=lead(to,to.position.distanceTo(p.position)),dx=tx-ball.position.x,dz=tz-ball.position.z,l=Math.hypot(dx,dz)||1,v=l*.9+6;bv.set(dx/l*v,0,dz/l*v);skew(spread(p,'pas',.4));p.kick=.35;p.cool=.5;own=null;kicker=p;markOff(p);return true}
+const to=want||mates.reduce((a,b)=>score(b)+(b.oneTwo>performance.now()?6:0)>score(a)+(a.oneTwo>performance.now()?6:0)?b:a),[tx,tz]=lead(to,to.position.distanceTo(p.position)),dx=tx-ball.position.x,dz=tz-ball.position.z,l=Math.hypot(dx,dz)||1,v=l*.9+6;bv.set(dx/l*v,0,dz/l*v);skew(spread(p,'pas',.4));p.kick=.35;p.cool=.5;own=null;kicker=p;markOff(p);return true}
 // máy sút vào góc xa thủ môn
 function aiShotZ(p,k){const gk=(k?reds:blues)[0],side_=gk.visible&&Math.abs(gk.position.z)>.3?-Math.sign(gk.position.z):Math.sign(Math.random()-.5);return side_*GW*(.5+Math.random()*.3)}
 // máy biết chuyền khi bị áp sát, và cướp bóng ở độ khó cao
 function aiPlay(dt){if(!own||street)return;const k=team(own),p=own;
 if(p!==me&&!(duo&&p===me2)&&p.st&&p.cool<=0){const foes=k?reds:blues,d=k?-1:1,press=foes.some(q=>q.visible&&q.position.distanceTo(p.position)<3.2);
-if(press&&Math.random()<dt*(p.st.iq/100)*(k?1+hard()*4:1))aiPass(p)}
+if(press&&Math.random()<dt*(p.st.iq/100)*(k?1+hard()*4:1))aiPass(p);
+else if(Math.random()<dt*1.5*p.st.iq/100){const vis=foes.filter(q=>q.visible),line=lineX(vis,d),sm=isBig()?1:.55,free=m=>Math.min(9,...vis.map(q=>q.position.distanceTo(m.position)));
+const c=(k?blues:reds).filter((m,i)=>i&&m!==p&&m.visible&&m.stun<=0&&m.position.x*d<line&&(m.position.x-p.position.x)*d>7*sm&&free(m)>4*sm&&!blocked(p.position,m.position,foes)).sort((a,b)=>(b.position.x-a.position.x)*d)[0];if(c)aiPass(p,c)}}
 }
 const rateRows=t=>'<table><tr><td>Cầu thủ<td><b>Tổng</b>'+STN.map(([,l])=>'<td>'+l).join('')+'</tr>'+t.filter(p=>p.st).map(p=>'<tr><td>'+esc(p.nm)+'<td><b>'+p.st.ovr+'</b>'+STN.map(([k])=>'<td>'+p.st[k]).join('')+'</tr>').join('')+'</table>';
 const rateLine=p=>p&&p.st?'<p style="margin:4px;font-size:13px">Tổng <b>'+p.st.ovr+'</b> · '+STN.map(([k,l])=>l+' '+p.st[k]).join(' · ')+'</p>':'';
@@ -940,9 +1040,9 @@ const rlSave=()=>store('rl',RL);
 function rlNew(pos){const nm=esc(home.querySelector('#rn').value.trim()||(W?'Bé Na':'Cu Tí'));RL={nm,pos,age:5,s:cap(10+Math.random()*15),b:cap(20+Math.random()*20),m:50,f:60,d:0,c:0,tal:.6+Math.random()*1.1,frail:Math.random()*.12,luck:Math.random(),tier:-1,g:0,a:0,n:0,flags:{},used:[],log:[],
 home:rr(['xóm chài ven biển','bản nhỏ trên núi','làng lúa miền Tây','hẻm sâu giữa phố','thị trấn công nhân']),fam:rr(['nhà làm ruộng','mẹ bán bánh mì một mình nuôi con','bố từng mê bóng đá','nhà giáo viên nghiêm khắc','nhà buôn bán khá giả'])};RL.log.push('5 tuổi: lần đầu chạm vào trái bóng.');rlSave();rlScene('🌅👶⚽','Ở '+RL.home+', '+RL.fam+'. '+nm+' vừa tròn 5 tuổi.','home')}
 function rlScene(ic,text,next){page('<style>@keyframes rlw{from{transform:translateX(-30vw)}to{transform:translateX(0)}}@keyframes rlh{50%{transform:translateY(-14px)}}</style><div style="animation:rlw 1.6s ease-out"><div style="font-size:64px;animation:rlh 1s infinite">'+ic+'</div></div><p style="max-width:520px;margin:12px auto">'+text+'</p>'+btnH('rl:'+next,'Tiếp tục',1))}
-function rlHome(){deal=null;RL=RL||store('rl');if(RL&&RL.offer&&!RL.end)return rlContract();if(!RL)return page('<h1>🌱 Real Life</h1><p>Một đời cầu thủ từ năm 5 tuổi. Đặt tên và chọn vị trí.</p><input id="rn" maxlength="14" placeholder="Tên của bạn"><br>'+Object.keys(RLP).map(p=>btnH('rl:new:'+p,p,1)).join('')+'<br>'+btnH('main','Quay lại'));
+function rlHome(){deal=null;RL=RL||store('rl');if(RL&&RL.offer&&!RL.end)return rlContract();if(RL&&RL.end&&!RL.said&&RL.tier>=0)return retireAsk(1);if(!RL)return page('<h1>🌱 Real Life</h1><p>Một đời cầu thủ từ năm 5 tuổi. Đặt tên và chọn vị trí.</p><input id="rn" maxlength="14" placeholder="Tên của bạn"><br>'+Object.keys(RLP).map(p=>btnH('rl:new:'+p,p,1)).join('')+'<br>'+btnH('main','Quay lại'));
 const where=RL.end?'Đã giải nghệ':RL.tier<0?(RL.age<11?'Bóng đá xóm':'Giải thôn, xã'):RL.age<18?'Lò đào tạo trẻ':(RL.club||'CLB')+' · '+TIER[RL.tier];
-page('<h1>'+RL.nm+' · '+RL.age+' tuổi</h1><p>'+RL.pos+' · '+where+'<br>Kỹ năng '+RL.s+' · Thể lực '+RL.b+' · Tinh thần '+RL.m+' · Gia đình '+RL.f+'<br>'+RL.n+' trận · '+RL.g+' bàn · '+RL.a+' kiến tạo · '+RL.d+' triệu</p><p style="font-size:13px">'+RL.log.slice(-4).reverse().join('<br>')+'</p>'+((RL.awards||[]).length?card_('<b>🏅 Giải thưởng</b><br>'+RL.awards.join('<br>')):'')+(RL.sign?'<p style="margin:4px"><small>Chữ ký trên hợp đồng</small><br><img src="'+RL.sign+'" style="height:44px;background:#fff;border-radius:6px"></p>':'')+(RL.end?'<h3>'+RL.end+'</h3>':(RL.cupAge!==RL.age?btnH('rl:cup','🏆 '+cupName(),1):'')+btnH('rl:year','Sống tiếp năm này',1)+(RL.age>=28?btnH('rl:quit','Giải nghệ'):''))+'<br>'+btnH('rl:reset','Làm lại cuộc đời')+btnH('main','Menu chính'))}
+page('<h1>'+RL.nm+' · '+RL.age+' tuổi</h1><p>'+RL.pos+' · '+where+'<br>Kỹ năng '+RL.s+' · Thể lực '+RL.b+' · Tinh thần '+RL.m+' · Gia đình '+RL.f+'<br>'+RL.n+' trận · '+RL.g+' bàn · '+RL.a+' kiến tạo · '+RL.d+' triệu</p><p style="font-size:13px">'+RL.log.slice(-4).reverse().join('<br>')+'</p>'+((RL.awards||[]).length?card_('<b>🏅 Giải thưởng</b><br>'+RL.awards.join('<br>')):'')+(RL.sign?'<p style="margin:4px"><small>Chữ ký trên hợp đồng</small><br><img src="'+RL.sign+'" style="height:44px;background:#fff;border-radius:6px"></p>':'')+(RL.end?'<h3>'+RL.end+'</h3>':(RL.cupAge!==RL.age?btnH('rl:cup','🏆 '+cupName(),1):'')+btnH('rl:year','Sống tiếp năm này',1)+(RL.age>=28?btnH('rl:quit','Giải nghệ'):''))+'<br>'+btnH('kit:open:rl','👕 Trang phục')+btnH('rl:reset','Làm lại cuộc đời')+btnH('main','Menu chính'))}
 function rlYear(){const ok=RL_EV.map((e,i)=>i).filter(i=>{const e=RL_EV[i];return RL.age>=e[0]&&RL.age<=e[1]&&(!e[2]||RL.flags[e[2]])&&!RL.used.includes(i)});
 if(!ok.length)return rlTrain();const chain=ok.filter(i=>RL_EV[i][2]),i=chain.length&&Math.random()<.6?rr(chain):rr(ok),e=RL_EV[i];RL.ev=i;rlStage(i,0,'<p>'+e[4]+'</p>'+e.slice(5).map((c,j)=>btnH('rl:pick:'+j,c[0],1)).join('<br>'))}
 function rlPick(j){const e=RL_EV[RL.ev],c=e[5+j],fx=Object.assign({},c[1],c[3]);RL.used.push(RL.ev);for(const k of['s','b','m','f'])RL[k]=cap(RL[k]+(fx[k]||0));RL.d+=fx.d||0;RL.c+=fx.c||0;if(fx.set)RL.flags[fx.set]=1;if(fx.unset)delete RL.flags[fx.unset];if(fx.down&&RL.tier>0)RL.tier=Math.max(0,RL.tier-fx.down);
@@ -951,7 +1051,7 @@ function rlTrain(){rlStage(-1,0,'<h2>Năm nay bạn dồn sức vào đâu?</h2>
 function rlTr(k){const grow=RL.age<24?6*RL.tal:RL.age<30?2:-2;RL[k]=cap(RL[k]+(k==='f'?8:Math.max(2,grow)));if(RL.age<24)RL.s=cap(RL.s+2*RL.tal);if(RL.age>30){RL.b=cap(RL.b-(RL.age-30));RL.s=cap(RL.s-1)}rlSave();
 const v=RL.tier<0;page('<h2>'+(v?(RL.age<9?'Trận cầu trong xóm':'Giải thôn, xã'):'Trận quyết định mùa giải')+'</h2>'+btnH('rl:play','⚽ Tự ra sân',1)+btnH('rl:sim','Xem kết quả',1))}
 function rlPlay(foe){const v=RL.tier<0;rlKeep={PL,sv:opt.sv};PL=Object.assign({},DEF,{name:RL.nm,pos:RLP[RL.pos],spd:Math.max(10,RL.b),sht:Math.max(10,RL.s),pas:Math.max(10,RL.s),def:Math.max(10,RL.s),iq:Math.max(10,RL.m),dri:50,stm:50,s100:1,created:1});opt.sv=3;
-play(v?'street':'pro',foe||(v?rr(['Xóm Trên','Xóm Chợ','Thôn Đoài','Xóm Đình']):rr(TEAMS)),v?.7+RL.age*.015:.85+RL.tier*.1);mode='real';
+play(v?'street':'pro',foe||(v?rr(['Xóm Trên','Xóm Chợ','Thôn Đoài','Xóm Đình']):rr(RL.tier>=4&&peers(RL.club).length?peers(RL.club):DOM||TEAMS)),v?.7+RL.age*.015:.85+RL.tier*.1);mode='real';
 if(v){lock=me=reds[1];const dirt=RL.age%3!==0;if(dirt)turf.forEach((m,i)=>m.material.color.set(i%2?0xb07a4a:0xa56f42))}
 const k=RL.age<15?.55+(RL.age-5)*.045:1;all().forEach(p=>{p.rlS=p.rlS||p.scale.clone();p.scale.copy(p.rlS).multiplyScalar(k)})}
 function rlRestore(){if(!rlKeep)return;PL=rlKeep.PL;opt.sv=rlKeep.sv;rlKeep=null;all().forEach(p=>p.rlS&&p.scale.copy(p.rlS))}
@@ -967,7 +1067,7 @@ RL.n++;RL.g+=x.g;RL.a+=x.a;RL.c=Math.max(0,RL.c*.8+perf);let t='Tỉ số '+s[0]
 if(RL.tier<0){if(RL.age>=10&&RL.c>55-RL.luck*20){RL.offer={tier:0};t+=' Một tuyển trạch viên đến gõ cửa nhà bạn, mang theo hợp đồng!';ic='🚪🧢📋';RL.log.push(RL.age+' tuổi: được CLB để mắt tới.')}}
 else if(RL.age>=18){RL.d+=5+RL.tier*20;if(RL.c>60+RL.tier*18&&RL.s>35+RL.tier*12&&RL.tier<4){RL.offer={tier:RL.tier+1};t+=' Một CLB '+TIER[RL.tier+1]+' gửi hợp đồng cho bạn!';ic='✈️📝'}else if(RL.c<30&&RL.tier>0){RL.tier--;RL.club=null;t+=' Phong độ kém, bạn bị thanh lý xuống hạng dưới.';ic='🧳🚌'}}
 if(Math.random()<RL.frail+(RL.b<30?.1:0)){RL.b=cap(RL.b-14);RL.m=cap(RL.m-8);t+=' Cuối năm dính chấn thương dài hạn.';ic='🏥🩼';RL.log.push(RL.age+' tuổi: chấn thương nặng.')}
-RL.age++;if(RL.age>=23&&RL.tier<0)rlEnd('Không CLB nào gọi. Bạn đi làm, cuối tuần vẫn là ngôi sao sân phủi.');else if(RL.age>30&&(RL.b<20||RL.age>=40))rlEnd();rlSave();const after_=()=>rlScene(ic,t+(RL.end?' '+RL.end:''),'home');if(list.length)ceremony(list,after_);else after_()}
+RL.age++;if(RL.tier>=0)transfers(RL);if(RL.age>=23&&RL.tier<0)rlEnd('Không CLB nào gọi. Bạn đi làm, cuối tuần vẫn là ngôi sao sân phủi.');else if(RL.age>30&&(RL.b<20||RL.age>=40))rlEnd();rlSave();const after_=()=>rlScene(ic,t+(RL.end?' '+RL.end:''),'home');if(list.length)ceremony(list,after_);else after_()}
 function rlEnd(t){RL.end=t||(RL.flags.lo?'Giải nghệ, bạn về dạy bọn trẻ ở lò bóng cùng đứa bạn thân.':RL.flags.do?'Bạn lặng lẽ rời sân cỏ, mang theo một bí mật.':RL.tier>=3&&RL.c>60?'Giải nghệ như một huyền thoại. Sân đầy người đến chia tay.':RL.d>400?'Bạn mở chuỗi sân bóng và sống sung túc.':RL.f>70?'Bạn về quê, sống yên ấm bên gia đình.':'Bạn treo giày, học làm huấn luyện viên.');RL.log.push(RL.age+' tuổi: giải nghệ.')}
 function rlAct(x,n){RL=RL||store('rl');if(x==='home')rlHome();if(x==='new')rlNew(n);if(x==='year')rlYear();if(x==='pick')rlPick(+n);if(x==='train')rlTrain();if(x==='tr')rlTr(n);if(x==='play'){rlCupOn=false;rlPlay()}if(x==='sim'){rlCupOn=false;rlSim()}
 if(x==='cup')rlCup();if(x==='cplay'){rlCupOn=true;rlPlay(RL.cup.foes[RL.cup.round])}if(x==='csim'){rlCupOn=true;rlSim()}
@@ -986,8 +1086,8 @@ const withOvr=(e,boost)=>{const st={};STN.forEach(([k])=>st[k]=Math.max(10,Math.
 function restyle(p,L,shirt){const q=player(shirt,0,L);S.remove(q);[...p.children].forEach(c=>p.remove(c));[...q.children].forEach(c=>p.add(c));
 for(const k of['legs','arms','knees','elbows','top','skinC','shirtC','fem'])p[k]=q[k];p.tag=null;addNumber(p,L.num);p.rlS=null}
 function applyEdits(){ED=store('edit')||{};const b=store('bord');BORD=b&&b.length===11?b:[...Array(11).keys()];
-[RED,BLUE].forEach((t,k)=>t.forEach((p,i)=>{const L=look(k,ordOf(k)[i]),shirt=(KIT&&(i||k)?KIT[k]:L.shirt||kit(k,i)),sig=JSON.stringify([L,shirt]);
-if(p.sig!==sig){restyle(p,L,shirt);p.sig=sig}p.fem.visible=W;const w=L.build*(W?.9:1);p.scale.set(w,L.h/178,w);retag(p,L.name)}))}
+[RED,BLUE].forEach((t,k)=>t.forEach((p,i)=>{const L=look(k,ordOf(k)[i]),mk=i&&!L.shirt&&window.MK?window.MK[k]:null,shirt=mk?'#'+mk.slice(0,6):(KIT&&(i||k)?KIT[k]:L.shirt||kit(k,i)),sig=JSON.stringify([L,shirt,mk]);
+if(p.sig!==sig){restyle(p,L,shirt);if(mk)paint(p,mk);p.sig=sig}p.fem.visible=W;const w=L.build*(W?.9:1);p.scale.set(w,L.h/178,w);retag(p,L.name)}))}
 function edList(k){controls(false);const o=ordOf(k);
 page('<h1>Chỉnh sửa cầu thủ</h1>'+['Đội Bạn','Đội Máy'].map((n,j)=>'<button data-a="ed:list:'+j+'"'+(j===k?' style="background:#ffd23f"':'')+'>'+n+' ('+(W?'nữ':'nam')+')</button>').join('')+
 '<p><small>Chạm một cầu thủ để sửa tên, số áo, chỉ số, giao diện và vị trí.</small></p><table>'+o.map((id,i)=>{const L=look(k,id),p=(k?BLUE:RED)[i];return'<tr><td>'+SLOTN[i]+'<td><b>#'+L.num+'</b><td>'+esc(L.name)+'<td><b>'+(p.st?p.st.ovr:'')+'</b><td><button data-a="ed:one:'+k+':'+i+'">✏️ Sửa</button></tr>'}).join('')+'</table>'+btnH('ed:wipe:'+k,'Khôi phục cả đội')+btnH('main','Quay lại'))}
@@ -1081,19 +1181,19 @@ const w=g.clientWidth,h=g.clientHeight;C.setViewOffset(w,h,w*.24,0,w,h);C.positi
 
 // ===== CLB VÀ ÁO ĐẤU =====
 var KIT=null;
-const KITS={'Cà Mau':'#0d9488','Tây Ninh':'#7c3aed','Huế':'#9d4edd','Cần Thơ':'#16a34a','Đà Nẵng':'#ea580c','Hải Phòng':'#991b1b','Sài Gòn':'#1e3a8a','Hà Nội':'#facc15','Ajax (Hà Lan)':'#e11d48','Sevilla (Tây Ban Nha)':'#f4f4f4','Liverpool (Anh)':'#c8102e','Real Madrid (Tây Ban Nha)':'#f1f1f8'};
+let KITS={'Cà Mau':'#0d9488','Tây Ninh':'#7c3aed','Huế':'#9d4edd','Cần Thơ':'#16a34a','Đà Nẵng':'#ea580c','Hải Phòng':'#991b1b','Sài Gòn':'#1e3a8a','Hà Nội':'#facc15','Ajax (Hà Lan)':'#e11d48','Sevilla (Tây Ban Nha)':'#f4f4f4','Liverpool (Anh)':'#c8102e','Real Madrid (Tây Ban Nha)':'#f1f1f8'};
 function kitsFor(foe){const mine=PL.natNow?'#da251d':KITS[PL.club]||PL.shirt;let other=KITS[foe]||'#1d4ed8';
 const c=new THREE.Color(mine),d=new THREE.Color(other);if(Math.hypot(c.r-d.r,c.g-d.g,c.b-d.b)<.45)other=c.r+c.g+c.b>1.6?'#1b263b':'#f4f4f4';return[mine,other]}
 const shirtIcon=c=>'<svg width="34" height="30" viewBox="0 0 34 30" style="vertical-align:middle"><path d="M10 1 1 7l4 7 4-2v17h16V12l4 2 4-7-9-6q-7 5-14 0z" fill="'+c+'" stroke="#fff"/></svg>';
-function clubPage(){page('<h1>Chọn CLB khoác áo</h1><p>Bạn sẽ mặc áo đấu của CLB đã chọn.'+(PL.lg&&PL.lg.round?'<br><small>Đổi CLB giữa mùa thì mùa giải bắt đầu lại.</small>':'')+'</p>'+CLUBS.map((c,i)=>'<button data-a="p:pick:'+i+'" style="min-width:210px'+(PL.clubPicked&&PL.club===c[0]?';background:#ffd23f':'')+'">'+shirtIcon(KITS[c[0]])+' '+c[0]+'<br><small>sức mạnh '+c[1]+' · lương '+c[2]+' tỷ</small></button>').join('')+(PL.clubPicked?'<br>'+P('tab:club','Quay lại'):''))}
+function clubPage(){page('<h1>Chọn CLB khoác áo</h1><p>Bạn sẽ mặc áo đấu của CLB đã chọn.'+(PL.lg&&PL.lg.round?'<br><small>Đổi CLB giữa mùa thì mùa giải bắt đầu lại.</small>':'')+'</p>'+CLUBS.map((c,i)=>'<button data-a="p:pick:'+i+'" style="min-width:210px'+(PL.clubPicked&&PL.club===c[0]?';background:#ffd23f':'')+'">'+(window.kitFigure?kitFigure(c[0])+(window.crest?crest(c[0],30):'')+'<br>':'')+' '+c[0]+'<br><small>sức mạnh '+c[1]+' · lương '+c[2]+' tỷ</small></button>').join('')+(PL.clubPicked?'<br>'+P('tab:club','Quay lại'):''))}
 function pickClub(i){const c=CLUBS[i];if(!c)return clubPage();const same=PL.clubPicked&&PL.club===c[0];PL.clubPicked=1;if(!same){PL.club=c[0];PL.wage=c[2];PL.contract=10;PL.offers=[];newLeague();note('👕 Bạn khoác áo '+c[0]+'.')}hub('home','Bạn đang khoác áo '+c[0]+'.')}
 
 // ===== REAL LIFE: GIẢI ĐẤU, GIẢI THƯỞNG, HỢP ĐỒNG =====
 var rlCupOn=false,padInk=0;
 const ROUND=['Tứ kết','Bán kết','Chung kết'];
-const cupName=()=>RL.age<11?'Giải bóng đá xóm':RL.tier<0?'Hội khoẻ Phù Đổng':RL.age<18?'Giải U'+(RL.age<=15?15:RL.age<=17?17:19)+' Quốc gia':RL.tier>=4?'Cúp C1 châu Âu':RL.tier===3?'Siêu cúp V.League':'Cúp Quốc gia';
+const cupName=()=>RL.age<11?'Giải bóng đá xóm':RL.tier<0?'Hội khoẻ Phù Đổng':RL.age<18?'Giải U'+(RL.age<=15?15:RL.age<=17?17:19)+' Quốc gia':RL.tier>=4?'Cúp C1 châu Âu':RL.tier===3?W?'Siêu cúp nữ':'Siêu cúp V.League':'Cúp Quốc gia';
 function rlPrize(title,k,note_){(RL.awards=RL.awards||[]).push('🏅 '+title+' ('+RL.age+' tuổi)');return{k,title:'🏅 '+title,name:RL.nm,note:note_}}
-function rlCup(){if(!RL.cup||RL.cup.age!==RL.age){const pool=RL.tier<0?['Xóm Trên','Xóm Chợ','Thôn Đoài','Xóm Đình','Làng Vạn','Ấp Mới']:RL.tier>=4?['Bayern','PSG','Man City','Inter','Barca']:TEAMS;
+function rlCup(){if(!RL.cup||RL.cup.age!==RL.age){const pool=RL.tier<0?['Xóm Trên','Xóm Chợ','Thôn Đoài','Xóm Đình','Làng Vạn','Ấp Mới']:RL.tier>=4&&peers(RL.club).length>=3?peers(RL.club):DOM||TEAMS;
 const foes=[];while(foes.length<3){const f=rr(pool);if(!foes.includes(f))foes.push(f)}RL.cup={age:RL.age,name:cupName(),round:0,foes,g:0,a:0,pts:0,conc:0,log:[]};rlSave()}
 const c=RL.cup;page('<h1>🏆 '+c.name+'</h1>'+ROUND.map((r,i)=>card_((i===c.round?'👉 ':i<c.round?'✅ ':'')+'<b>'+r+'</b>: gặp '+(i<=c.round?c.foes[i]:'?')+(c.log[i]?' · '+c.log[i]:''))).join('')+'<p>Trong giải: '+c.g+' bàn, '+c.a+' kiến tạo</p>'+btnH('rl:cplay','⚽ Tự ra sân',1)+btnH('rl:csim','Xem kết quả',1)+'<br>'+btnH('rl:home','Để sau'))}
 function rlCupResult(s,x){rlCupOn=false;const c=RL.cup;let win=s[0]>s[1],pk='';if(s[0]===s[1]){win=s.pk!=null?!s.pk:Math.random()<.4+RL.m/500;pk=win?' (thắng luân lưu)':' (thua luân lưu)'}
@@ -1108,7 +1208,7 @@ RL.c+=c.g*3+c.a*2;let t=(win?'Cả đội nâng cúp '+c.name+'!':'Dừng bướ
 if(RL.tier<0&&RL.age>=10&&RL.c>55-RL.luck*20){RL.offer={tier:0};t+=' Một tuyển trạch viên trên khán đài muốn gặp bạn!'}
 rlSave();const after_=()=>rlScene(win?'🏆🎉':'🌆🚶',t,'home');if(list.length)ceremony(list,after_);else after_()}
 function padClear(){const c=home.querySelector('#sig');if(c){c.getContext('2d').clearRect(0,0,c.width,c.height);padInk=0}}
-function rlContract(){const o=RL.offer;if(!o.club){o.club=o.tier===0?'Lò đào tạo '+rr(TEAMS):o.tier>=4?rr(['Ajax','Sevilla','Liverpool','Real Madrid','Yokohama']):rr(TEAMS)+' FC';o.years=1+(Math.random()*3|0);o.pay=[3,12,30,80,400][o.tier];o.bonus=[2,10,30,90,500][o.tier];rlSave()}
+function rlContract(){const o=RL.offer;if(!o.club){o.club=o.tier===0?'Lò đào tạo '+rr(DOM||TEAMS):o.tier>=4?rr(W?['Ajax','Chelsea','OL Lyonnes','Barcelona','Tokyo Verdy Beleza']:['Ajax','Sevilla','Liverpool','Real Madrid','Yokohama']):W?rr(DOM):rr(TEAMS)+' FC';o.years=1+(Math.random()*3|0);o.pay=[3,12,30,80,400][o.tier];o.bonus=[2,10,30,90,500][o.tier];rlSave()}
 const under=RL.age<18;padInk=0;
 page('<div style="max-width:460px;margin:0 auto;background:#fffdf4;color:#1b1b1b;border-radius:6px;padding:12px 18px;box-shadow:0 6px 24px #0008;font:500 14px/1.6 Georgia,serif;text-align:left"><div style="text-align:center;font-weight:700;font-size:17px">'+(under?'HỢP ĐỒNG ĐÀO TẠO TRẺ':'HỢP ĐỒNG CẦU THỦ CHUYÊN NGHIỆP')+'</div>'+
 '<div>Câu lạc bộ: <b>'+o.club+'</b> ('+TIER[o.tier]+')<br>Cầu thủ: <b>'+RL.nm+'</b>, '+RL.age+' tuổi, vị trí '+RL.pos+'<br>Thời hạn: <b>'+o.years+' năm</b><br>'+(under?'Học bổng':'Lương')+': <b>'+o.pay+' triệu/tháng</b><br>Phí lót tay: <b>'+o.bonus+' triệu</b>'+(under?'<br><i>Phụ huynh đã đồng ý.</i>':'')+'</div>'+
@@ -1248,12 +1348,12 @@ else if(car)carStep(dt);
 else if(dead>0){dead-=dt;for(const k in hit)hit[k]=0}
 else if(cd>0){cd-=dt;if(cd<=0){beep();if(msg==='Hiệp 2')msg=''}for(const k in hit)hit[k]=0}
 else if(!street&&half===1&&time<=opt.len/2){half=2;beep();reset();msg='Hiệp 2'}
-else{if(time>opt.len/2)half=1;tickTime(dt);if(lock)me=lock;if(street){reds[0].position.set(0,0,500);blues[0].position.set(0,0,500)}events(dt);fsStep(dt);
+else{if(time>opt.len/2)half=1;tickTime(dt);if(lock)me=lock;if(street){reds[0].position.set(0,0,500);blues[0].position.set(0,0,500)}events(dt);fsStep(dt);aiSub(dt);
 const bp=ball.position,dist=p=>Math.hypot(bp.x-p.position.x,bp.z-p.position.z);
 const kx=(keys.ArrowRight|keys.KeyD)-(keys.ArrowLeft|keys.KeyA),kz=(keys.ArrowDown|keys.KeyS)-(keys.ArrowUp|keys.KeyW);
 const go=(p,x,z,sp)=>{if(rcv&&p===rcv.p){[x,z]=meet(p);sp=9}const dx=x-p.position.x,dz=z-p.position.z;Math.hypot(dx,dz)>.5?move(p,dx,dz,Math.min(sp*(blues.includes(p)?opt.lv*diffSpeed():1),Math.hypot(dx,dz)*4),dt):move(p,0,0,0,dt)};
 const cl=(v,m)=>Math.max(-m,Math.min(m,v));
-[reds,blues].forEach((t,k)=>{const d=k?-1:1,near=t.slice(1).filter(p=>!isGk(p)).reduce((m,p)=>dist(p)<dist(m)?p:m);
+[reds,blues].forEach((t,k)=>{const d=k?-1:1,eta=p=>{if(own)return dist(p);const[x,z]=meet(p);return Math.hypot(x-p.position.x,z-p.position.z)+(p.stun>0?20:0)},near=t.slice(1).filter(p=>!isGk(p)).reduce((m,p)=>eta(p)<eta(m)?p:m);
 t.forEach((p,i)=>{if(p.dive>0||!p.visible)return;if(duo&&p===me2){p2Move(dt);return}if(p===me){if(keys.KeyP){const dx=bp.x-me.position.x,dz=bp.z-me.position.z;move(me,dx,dz,9*spdK*run,dt)}else move(me,opt.cam===3?-(jy||kz):jx||kx,opt.cam===3?jx||kx:jy||kz,9*spdK*run*(me.boost>0?1.5:1)*(own===me?driK:1),dt);me.boost-=dt;return}
 if(!i&&FS.pp[k]){const att=own&&team(own)===k;return dist(p)<4?go(p,bp.x,bp.z,6):go(p,att?cl(bp.x+5*d,HX-7):-d*(HX-6),cl(att?(bp.z>0?-6:6):bp.z*.5,HZ-1),6)}if(isGk(p)){const mode_=k?0:gkMode,up=mode_===2||(mode_===0&&own&&team(own)===k&&bp.x*d>-2);
 if(own===p){if(!up&&p.cool<=0&&aiPass(p))return;return go(p,HX*d,0,5)}
@@ -1261,9 +1361,11 @@ if(up)return go(p,cl(bp.x-4*d,HX-3),cl(bp.z>0?bp.z-4:bp.z+4,HZ-1),6);
 if(street&&!own&&aiL(k)&&bv.x*d<-5){const tz=predictZ(d);if(Math.abs(tz)<GW+1)return go(p,-HX*d+1.2*d,cl(tz,GW),4.5+aiL(k)*.6)}
 const gx=-HX*d,dx=bp.x-gx,l=Math.hypot(dx,bp.z)||1;if(dist(p)<3&&!t.some(m=>m!==p&&m.visible&&dist(m)<dist(p)))return go(p,bp.x,bp.z,6);return go(p,gx+dx/l*1.6,cl(bp.z/l*1.6,GW),6)}
 if(!i&&!street){if(!own&&aiL(k)&&bv.x*d<-7){const tz=predictZ(d);if(Math.abs(tz)<GW+1.5)return go(p,-HX*d+1.2*d,cl(tz,GW),5.5+aiL(k)*.7)}const gx=-HX*d,dx=bp.x-gx,l=Math.hypot(dx,bp.z)||1,out=Math.max(1.3,Math.min(3.5,l*.14)),foe=own&&team(own)!==k&&l<13&&!t.slice(1).some(m=>m.visible&&m.stun<=0&&dist(m)<2.5);return dist(p)<4||foe?go(p,bp.x,bp.z,6.5):go(p,gx+dx/l*out,cl(bp.z/l*out,GW),5.5)}
-if((p===near&&(k||dist(p)<dist(me)))||(!k&&roleOf(p)[3]&&dist(p)<14)){const behind=(p.position.x-bp.x)*d<-.3,[ex,ez]=own===p?[0,0]:brain(p,dt);if(own===p&&!street){go(p,HX*d,cl(bp.z*.6,HZ-8),k?5.8:6.2);if(p.cool<=0&&Math.random()<dt*.6&&t.some(m=>m!==p&&m.visible&&(m.position.x-p.position.x)*d>8))aiPass(p)}else if(foeHas(p))go(p,bp.x+ex*.3,bp.z+ez*.3,k?5.6:6);else go(p,bp.x-(behind?0:1.8*d)+ex*.3,bp.z+(behind?0:(p.position.z>bp.z?1.4:-1.4))+ez*.3,k?5.6:6)}
+const ours=!!own&&own!==p&&team(own)===k;if(!ours&&((p===near&&(k||!own||dist(p)<dist(me)))||(!k&&roleOf(p)[3]&&dist(p)<14))){p.mark=null;const behind=(p.position.x-bp.x)*d<-.3,[ex,ez]=own===p?[0,0]:brain(p,dt);if(own===p&&!street){go(p,...dribble(p,k,d),k?5.8:6.2);if(p.cool<=0&&Math.random()<dt*.6&&t.some(m=>m!==p&&m.visible&&(m.position.x-p.position.x)*d>8))aiPass(p)}else if(foeHas(p))go(p,bp.x+ex*.3,bp.z+ez*.3,k?5.6:6);else if(!own){const[x,z]=meet(p);go(p,x,z,6.4)}else go(p,bp.x-(behind?0:1.8*d)+ex*.3,bp.z+(behind?0:(p.position.z>bp.z?1.4:-1.4))+ez*.3,k?5.6:6)}
 else if(defend(t,p,k,i,d,near,go)){}
-else{const r=k?ROLES[0]:roleOf(p),mt=k?0:[0,6,-6][mentality],[ex,ez]=brain(p,dt);go(p,cl(fm(k,i)[0]*d*(isBig()?HX/30:1)+bp.x*.6+(6+r[1]+mt)*d*(isBig()?HX/30:1)+ex,HX-3),cl(fm(k,i)[1]*r[2]*d*(isBig()?HZ/18:1)+bp.z*.3+ez,HZ-1),5)}})});
+else{const r=k?ROLES[0]:roleOf(p),mt=k?0:[0,6,-6][mentality],[ex,ez]=brain(p,dt);const[hx,hz]=[cl(fm(k,i)[0]*d*(isBig()?HX/30:1)+bp.x*.6+(6+r[1]+mt)*d*(isBig()?HX/30:1)+ex,HX-3),cl(fm(k,i)[1]*r[2]*d*(isBig()?HZ/18:1)+bp.z*.3+ez,HZ-1)];if(own&&team(own)===k)offBall(t,p,k,d,hx,hz,dt,go);else if(own&&caught(k)){p.mark=null;go(p,cl(hx-8*d*(isBig()?1:.5),HX-3),hz,7)}else if(!own||!markMan(t,p,k,d,hx,hz,go)){p.mark=null;go(p,hx,hz,5)}}})});
+flow();const askable=!!own&&own!==me&&team(own)===0&&!(duo&&own===me2);BTN.KeyX.style.visibility=askable?'':'hidden';
+if(hit.KeyX&&askable&&own.cool<=0){const h=own;if(aiPass(h,me))passTo(me)}
 if(hit.KeyO&&opt.skill&&own===me&&!(me.skill>0)){doSkill(me)}
 if(me.slide>0)hit.KeyJ=0;if(hit.KeyJ){me.slide=SL;const v=near_(blues,me.position.x,me.position.z);if(v&&Math.hypot(v.position.x-me.position.x,v.position.z-me.position.z)<2.2&&Math.random()<(dist(me)>1.3||own!==v?.65:.2)*(lock?tckK:me.st?1.6-me.st.def*.008:1)){foul(me,v);hit.KeyJ=0}}
 if(hit.KeyE&&me!==lock||hit.KeyE&&lock){me.st=me.st||mk(75,9,1);steal(me)}aiFoul(dt);aiPlay(dt);aiSteal(dt);all().forEach(p=>{if(p.out)p.position.set(0,0,500)});
@@ -1381,6 +1483,36 @@ R.render=(s,c)=>{if(s===S){const list=[ball,ref,...all()];list.forEach((o,i)=>sh
 // Phòng ngự: bọc lót, kèm người, bẫy việt vị
 const aiL=k=>k&&!duo?({0.8:0,1:1,1.2:2,1.4:3,1.65:4}[opt.diff]??1):2;
 function predictZ(d){const lx=-HX*d+1.2*d;return ball.position.z+bv.z/bv.x*(lx-ball.position.x)}
+// theo dõi bật tường và chuyển trạng thái
+let lastHold=null,TR=null;
+function flow(){if(!own||own===lastHold)return;const now=performance.now();if(lastHold){if(team(own)===team(lastHold))lastHold.oneTwo=now+2200;else TR={k:team(own),until:now+3500}}lastHold=own}
+const countering=k=>!!TR&&TR.until>performance.now()&&TR.k===k,caught=k=>!!TR&&TR.until>performance.now()&&TR.k!==k;
+const lineX=(foes,d)=>{if(street||opt.futsal)return HX-1;const xs=foes.map(q=>q.position.x*d).sort((a,b)=>b-a);return Math.max(xs[1]||0,ball.position.x*d,0)-.8};
+// rê bóng: chọn hướng thoáng nhất mà vẫn tiến về khung thành
+function dribble(p,k,d){const foes=(k?reds:blues).filter(q=>q.visible),x=p.position.x,z=p.position.z,base=Math.atan2(-z*.6,HX*d-x),iq=p.st?p.st.iq:70,now=performance.now();
+if(!p.drb||now>p.drb.t){let best=base,bs=-1e9;for(const o of[0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3]){const a=base+o,cx=Math.cos(a),cz=Math.sin(a);let room=6;for(const r of[2,4])foes.forEach(q=>room=Math.min(room,Math.hypot(q.position.x-x-cx*r,q.position.z-z-cz*r)));
+const out=Math.abs(x+cx*4)>HX-1||Math.abs(z+cz*4)>HZ-1,v=room*(.6+iq*.008)+Math.cos(o)*3-(out?8:0)-(p.drb?Math.abs(a-p.drb.a)*.5:0);if(v>bs){bs=v;best=a}}p.drb={a:best,t:now+250}}
+return[x+Math.cos(p.drb.a)*6,z+Math.sin(p.drb.a)*6]}
+// chạy chỗ: chọn điểm trống, có đường chuyền, không dẫm chân đồng đội
+function offBall(t,p,k,d,hx,hz,dt,go){const bp=ball.position,o=own,foes=(k?reds:blues).filter(q=>q.visible),sm=isBig()?1:opt.futsal&&!street?.65:.45,cl=(v,m)=>Math.max(-m,Math.min(m,v)),iq=p.st?p.st.iq:70;
+const one=p.oneTwo>performance.now(),brk=countering(k)&&fm(k,t.indexOf(p))[0]>-HX*.3;
+if(one||brk){const ahead=Math.min(Math.max(p.position.x*d,ball.position.x*d)+11*sm,lineX(foes,d),HX-4);p.tgt=null;return go(p,ahead*d,cl(brk?hz:p.position.z*.7,HZ-1.5),7)}
+p.scan=(p.scan||0)-dt;
+if(p.scan<=0||!p.tgt||p.tgtOwn!==o){p.scan=.35+Math.max(0,95-iq)*.008;p.tgtOwn=o;
+let line=HX;if(!street&&!opt.futsal){const xs=foes.map(q=>q.position.x*d).sort((a,b)=>b-a);line=Math.max(xs[1]||0,bp.x*d,0)-.8}
+const fwd=fm(k,p.i!=null&&fm(k,p.i)?p.i:t.indexOf(p))[0]>-HX*.3,old=p.tgt;
+const rate=(x,z)=>{const c={x,z},free=Math.min(9*sm,...foes.map(q=>Math.hypot(q.position.x-x,q.position.z-z))),mate=Math.min(12*sm,...t.filter(m=>m!==p&&m!==o&&m.visible).map(m=>{const g=m.tgtOwn===o&&m.tgt?m.tgt:m.position;return Math.hypot(g.x-x,g.z-z)})),l=Math.hypot(x-o.position.x,z-o.position.z);
+return free*1.6+mate*.9-blocked(o.position,c,foes)*7-Math.abs(l-13*sm)*.35+(x-bp.x)*d*(fwd?.3:.08)-Math.hypot(x-hx,z-hz)*(fwd?.22:.45)-Math.max(0,x*d-line)*4-(old?Math.hypot(x-old.x,z-old.z)*.12:0)};
+let best=old&&{x:old.x,z:old.z},bs=old?rate(old.x,old.z)+1:-1e9;
+for(let i=0;i<17;i++){const a=i*.785,r=(i<9?5:11)*sm,x=cl(i?hx+Math.cos(a)*r:hx,HX-3),z=cl(i?hz+Math.sin(a)*r:hz,HZ-1.5),v=rate(x,z);if(v>bs){bs=v;best={x,z}}}
+p.tgt=best}
+const run=(p.tgt.x-p.position.x)*d>4;go(p,p.tgt.x,p.tgt.z,run?6.2:5.2)}
+// kèm người: đứng giữa đối thủ và khung thành nhà
+function markMan(t,p,k,d,hx,hz,go){const bp=ball.position,sm=isBig()?1:.55,taken=t.filter(m=>m!==p&&m.visible).map(m=>m.mark);
+let best=null,bd=11*sm;(k?reds:blues).forEach(q=>{if(!q.visible||q===own||isGk(q)||q===(k?reds:blues)[0]||taken.includes(q))return;const v=Math.hypot(q.position.x-hx,q.position.z-hz)-(p.mark===q?2:0);if(v<bd){bd=v;best=q}});
+p.mark=best;if(!best)return false;
+const x=best.position.x,z=best.position.z,gx=-HX*d-x,l=Math.hypot(gx,z)||1,bx=bp.x-x,bz=bp.z-z,m=Math.hypot(bx,bz)||1;
+go(p,x+gx/l*1.6*sm+bx/m*.8,z-z/l*1.6*sm+bz/m*.8,5.6);return true}
 function defend(t,p,k,i,d,near,go){const L=aiL(k);if(!L||!own||team(own)===k||(street&&!i))return false;
 const bp=ball.position,f=k?reds:blues,cl=(v,m)=>Math.max(-m,Math.min(m,v)),depth=bp.x*d,isDef=fm(k,i)[0]<=-HX*.3,far=m=>Math.hypot(m.position.x-bp.x,m.position.z-bp.z),sm=isBig()?1:opt.futsal&&!street?.65:.45,sp=5.4+L*.3;
 if(!k&&opt.trap&&isDef&&isBig()&&!street){go(p,Math.max(-HX+17,Math.min(-2,bp.x-9)),cl(fm(k,i)[1]*1.5+bp.z*.4,HZ-2),7.2);return true}
@@ -1534,7 +1666,7 @@ const _steal8=steal;steal=q=>{if(rs&&(!rs.out||q===rs.p))return;_steal8(q)};
 const _reset8=reset;reset=()=>{rs=null;_reset8();if(a+b===0&&time>=opt.len-1)so=null};
 // ===== Hiệp phụ (2 hiệp) và luân lưu =====
 const knockout=()=>((mode==='cup'||mode==='coach')&&G&&G.type==='cup')||(mode==='pro'&&PL.lg&&PL.lg.grp&&PL.lg.round>=3&&!PL.natNow)||(mode==='real'&&rlCupOn);
-extraTime=()=>{if(street||et||so||a!==b||!(knockout()||(mode==='quick'&&opt.qet&&!opt.futsal)))return false;et=1;time=opt.len/3;half=2;msg='';cheer=null;reset();msg='⏱ Hiệp phụ 1';return true};
+extraTime=()=>{if(street||et||so||a!==b||!(knockout()||(mode==='quick'&&opt.qet&&!opt.futsal)))return false;et=1;subs++;subsB++;time=opt.len/3;half=2;msg='';cheer=null;reset();msg='⏱ Hiệp phụ 1';return true};
 const _tick=tickTime;tickTime=dt=>{_tick(dt);rsStep(dt);if(et===1&&time>0&&time<=opt.len/6){et=2;beep();reset();msg='⏱ Hiệp phụ 2'}};
 function startShootout(){if(street||opt.futsal||so||a!==b||!(knockout()||(mode==='quick'&&opt.qpk)))return false;
 reset();ko=null;cd=0;thr=null;so={n:0,res:[[],[]],phase:'next',t:0,done:false,w:null};msg='🥅 LUÂN LƯU 11M';beep();return true}
@@ -1573,7 +1705,7 @@ G.type='cup';G.alive=ps.flat();G.n=G.alive.length;G.round=0;store(G.slot,G)};
 // Sự nghiệp cầu thủ
 const _newLeague=newLeague;newLeague=()=>{if(PL.lgFmt!=='group')return _newLeague();_newLeague();const lg=PL.lg,have=lg.t.map(q=>q.n);
 const more=CLUBS.map(c=>[c[0],c[1]]).concat(TEAMS.map(n=>[n,55+Math.random()*30|0])).filter(c=>!have.includes(c[0]));
-while(lg.t.length<8){const c=more.shift();if(have.includes(c[0]))continue;have.push(c[0]);lg.t.push({n:c[0],r:c[1],p:0,w:0,d:0,l:0,f:0,a:0,star:HO[Math.random()*14|0]+' 10 ('+c[0]+')',mid:HO[Math.random()*14|0]+' 8 ('+c[0]+')'})}lg.grp=1};
+while(lg.t.length<8){const c=more.shift();if(have.includes(c[0]))continue;have.push(c[0]);lg.t.push({n:c[0],r:c[1],p:0,w:0,d:0,l:0,f:0,a:0,star:(W?HOW:HO)[Math.random()*14|0]+' 10 ('+c[0]+')',mid:(W?HOW:HO)[Math.random()*14|0]+' 8 ('+c[0]+')'})}lg.grp=1};
 function grpRound(lg,s,res,goals){const r=lg.round,t=lg.t,o=lg.opp??r+1,opp=t[o];goals(opp,s[1]);
 const play_=(i,j)=>{const v=sim(t[i].r,t[j].r);res(t[i],v[0],v[1]);res(t[j],v[1],v[0]);goals(t[i],v[0]);goals(t[j],v[1])},koWin=(i,j)=>Math.random()<t[i].r/(t[i].r+t[j].r)?i:j;
 if(r<3){res(t[0],s[0],s[1]);res(opp,s[1],s[0]);const rest=[1,2,3].filter(i=>i!==o);play_(rest[0],rest[1]);RR4[r].forEach(([i,j])=>play_(4+i,4+j));
@@ -1855,7 +1987,7 @@ home.querySelectorAll('input,select').forEach(e=>e.oninput=()=>pvBuild());previe
 </script>
 <script>
 // ===== Mô phỏng giải nước ngoài (tối đa 10 giải) =====
-const FL_CLUBS={'GB-ENG':'Arsenal,Liverpool,Man City,Chelsea,Man United,Tottenham,Newcastle,Aston Villa',ES:'Real Madrid,Barcelona,Atlético,Sevilla,Valencia,Villarreal,Real Sociedad,Athletic Bilbao',IT:'Inter,Milan,Juventus,Napoli,Roma,Lazio,Atalanta,Fiorentina',DE:'Bayern,Dortmund,Leverkusen,Leipzig,Frankfurt,Stuttgart,Wolfsburg,Freiburg',FR:'PSG,Marseille,Lyon,Monaco,Lille,Nice,Lens,Rennes',BR:'Flamengo,Palmeiras,Santos,Corinthians,São Paulo,Grêmio,Fluminense,Cruzeiro',AR:'Boca Juniors,River Plate,Racing,Independiente,San Lorenzo,Estudiantes,Vélez,Lanús',JP:'Vissel Kobe,Yokohama Marinos,Kawasaki,Urawa Reds,Kashima,Gamba Osaka,Cerezo Osaka,Nagoya',VN:'Hà Nội,CAHN,Nam Định,Viettel,Hải Phòng,Thanh Hóa,HAGL,Bình Dương'};
+let FL_CLUBS={'GB-ENG':'Arsenal,Liverpool,Man City,Chelsea,Man United,Tottenham,Newcastle,Aston Villa',ES:'Real Madrid,Barcelona,Atlético,Sevilla,Valencia,Villarreal,Real Sociedad,Athletic Bilbao',IT:'Inter,Milan,Juventus,Napoli,Roma,Lazio,Atalanta,Fiorentina',DE:'Bayern,Dortmund,Leverkusen,Leipzig,Frankfurt,Stuttgart,Wolfsburg,Freiburg',FR:'PSG,Marseille,Lyon,Monaco,Lille,Nice,Lens,Rennes',BR:'Flamengo,Palmeiras,Santos,Corinthians,São Paulo,Grêmio,Fluminense,Cruzeiro',AR:'Boca Juniors,River Plate,Racing,Independiente,San Lorenzo,Estudiantes,Vélez,Lanús',JP:'Vissel Kobe,Yokohama Marinos,Kawasaki,Urawa Reds,Kashima,Gamba Osaka,Cerezo Osaka,Nagoya',VN:'Hà Nội,CAHN,Nam Định,Viettel,Hải Phòng,Thanh Hóa,HAGL,Bình Dương'};
 const flGet=()=>store('hlv_lg')||[],flSet=l=>store('hlv_lg',l);
 function flNew(nc){const names=FL_CLUBS[nc]?FL_CLUBS[nc].split(','):['United','City','Rovers','Athletic','Sporting','Dynamo','Rangers','Olympic'].map(x=>x+' '+natName(nc));
 return{nc,r:0,season:1,t:names.map(n=>({n,s:55+Math.random()*35|0,p:0,w:0,d:0,l:0,f:0,a:0}))}}
@@ -1874,6 +2006,434 @@ home.addEventListener('click',e=>{const d=e.target.closest('button');if(!d||!d.d
 if(x==='list')return flList();if(x==='back')return view();
 if(x==='add'){if(l.length>=10)return flList('Đã đủ 10 giải, xóa bớt một giải để thêm');return pickNat(null,nc=>{const c=flGet();let n=c.findIndex(q=>q.nc===nc);if(n<0){n=c.push(flNew(nc))-1;flSet(c)}flShow(n)})}
 const g_=l[+i];if(x==='one'&&g_)flRound(g_);if(x==='all'&&g_)while(g_.r<14)flRound(g_);if(x==='next'&&g_){const s_=g_.season+1;l[+i]=Object.assign(flNew(g_.nc),{season:s_})}if(x==='del')l.splice(+i,1);flSet(l);x==='del'?flList():flShow(+i)});
+
+// ===== BÓNG ĐÁ NỮ: CLB, đội tuyển, cầu thủ (mùa 2026-27). Chế độ nam giữ nguyên =====
+(()=>{
+const bag=()=>({TEAMS,DOM,CLUBS,SQ_REAL,SQ_VN,LG,NAMES,VLEAGUE,KITS,FL_CLUBS,TIER3:TIER[3],qSel});
+const use=d=>{({TEAMS,DOM,CLUBS,SQ_REAL,SQ_VN,LG,NAMES,VLEAGUE,KITS,FL_CLUBS,qSel}=d);TIER[3]=d.TIER3};
+const men=bag();
+const dom=['TP.HCM I','Thái Nguyên T&T','Hà Nội I','Phong Phú Hà Nam','Than KSVN','TP.HCM II','Hà Nội II'];
+const lg={'Anh':[['Chelsea',92],['Man City',93],['Arsenal',93],['Man United',88],['Liverpool',84],['Tottenham',85]],
+'Tây Ban Nha':[['Barcelona',96],['Real Madrid',92],['Atlético',87],['Real Sociedad',84],['Athletic Club',82],['Sevilla',80]],
+'Hà Lan':[['Ajax',84],['PSV',84],['Twente',84],['Feyenoord',82],['AZ',78],['Utrecht',77]],
+'Nhật Bản':[['Tokyo Verdy Beleza',85],['Urawa Reds Ladies',85],['INAC Kobe',84],['Sanfrecce Hiroshima',82],['Albirex Niigata',80],['Cerezo Osaka',78]],
+'Đức':[['Bayern',93],['Wolfsburg',89],['Eintracht Frankfurt',86],['Leverkusen',84]],
+'Pháp':[['OL Lyonnes',96],['PSG',89],['Nantes',82],['Fleury',80]],
+'Ý':[['Juventus',87],['Roma',87],['Inter',86],['Milan',83]]};
+const women={
+DOM:dom,
+TEAMS:dom.concat(...Object.values(lg).map(l=>l.map(x=>x[0]))),
+CLUBS:[['Hà Nội II',58,1],['TP.HCM II',62,2],['Than KSVN',72,4],['Phong Phú Hà Nam',75,6],['Hà Nội I',80,9],['Thái Nguyên T&T',82,12],['TP.HCM I',85,15],['Ajax (Hà Lan)',86,25],['Arsenal (Anh)',93,45],['OL Lyonnes (Pháp)',94,60],['Barcelona (Tây Ban Nha)',96,90]],
+VLEAGUE:[['TP.HCM I',85],['Thái Nguyên T&T',82],['Hà Nội I',80],['Phong Phú Hà Nam',75],['Than KSVN',72],['TP.HCM II',62],['Hà Nội II',58]],
+LG:lg,
+NAMES:men.NAMES,
+TIER3:'VĐQG nữ',
+qSel:{la:'VĐQG nữ',a:'TP.HCM I',lb:'Anh',b:'Chelsea'},
+SQ_VN:{'TP.HCM I':'Kim Thanh,,Chương Thị Kiều,,,Thu Xuân,,,,Huỳnh Như,',
+'Thái Nguyên T&T':'Khổng Thị Hằng,,Trần Thị Thu,,,Dương Thị Vân,Nguyễn Thị Vạn,,Bích Thùy,,',
+'Hà Nội I':',Hoàng Thị Loan,,,,Thái Thị Thảo,,,Thanh Nhã,Hải Yến,Vạn Sự',
+'Phong Phú Hà Nam':',Trần Thị Duyên,,,,Vũ Thị Hoa,,,,,',
+'Than KSVN':',Diễm My,,,,,,,,,'},
+// Thứ tự: thủ môn, 4 hậu vệ, tiền vệ, tiền đạo
+SQ_REAL:{
+'Việt Nam':'Kim Thanh,Hoàng Thị Loan,Chương Thị Kiều,Trần Thị Thu,Diễm My,Dương Thị Vân,Thái Thị Thảo,Thu Xuân,Bích Thùy,Hải Yến,Thanh Nhã',
+'Chelsea':'Hampton,Bronze,Girma,Björn,Carpenter,Cuthbert,Walsh,Kaptein,James,Thompson,Beever-Jones',
+'Man City':'Yamashita,Casparij,Greenwood,Rose,Charles,Hasegawa,Coffey,Miedema,Mead,Shaw,Hemp',
+'Arsenal':'Van Domselaar,Fox,Williamson,Wubben-Moy,Batlle,Little,Stanway,Caldentey,Kelly,Russo,Olivia Smith',
+'Man United':'Tullis-Joyce,Riviere,Le Tissier,George,Sandberg,Miyazawa,Zigiotti,Toone,Park,Schüller,Terland',
+'Liverpool':'Borggräfe,Kerr,Clark,Bergström,Ward,Nagano,Höbinger,Kapocs,Enderby,Olsson,Jøsendal',
+'Tottenham':'Kop,Morris,Hunt,Koga,Nildén,Summanen,Gaupset,Pelova,Naz,Tandberg,Martinez',
+'Barcelona':'Cata Coll,Torrejón,Paredes,Aleixandri,Brugts,Patri,Aitana,Vicky López,Graham Hansen,Pajor,Pina',
+'Real Madrid':'Frohms,Andersson,Méndez,Lakrar,Holmgaard,Angeldahl,Däbritz,Caruso,Athenea,Schröder,Caicedo',
+'Atlético':'Lola Gallardo,Xènia Pérez,Lauren Leal,Lloris,Calligaris,Abelleira,Fiamma,Kühl,Hermoso,Jensen,Luany',
+'OL Lyonnes':'Endler,Lawrence,Renard,Engen,Bacha,Dumornay,Yohannes,Brand,Chawinga,Katoto,Paralluelo',
+'PSG':'Kiedrzynek,Samoura,Mbock,Dudek,Carmona,Groenen,Karchaoui,Echegini,Ajibade,Leuchter,Feller',
+'Bayern':'Mahmutovic,Gwinn,Viggósdóttir,Gilles,Naschenweng,Zadrazil,Dallmann,Tanikawa,Bühl,Harder,Damnjanović',
+'Wolfsburg':'Johannes,Bjelde,Kleinherne,Küver,Wedemeyer,Minge,Lattwein,Peddemors,Huth,Hoffmann,Zicai',
+'Juventus':'De Jong,Lenzini,Salvai,Noordman,Carbonell,Schatzer,Bartel,Godo,Bonansea,Cambiaghi,Capeta',
+'Roma':'Baldi,Bergamaschi,Heatley,Oliviero,Thøgersen,Giugliano,Greggi,Rieke,Pilgrim,Corelli,Piemonte',
+'Inter':'Rúnarsdóttir,Robustellini,Milinković,Van Diemen,Kullberg,Santi,Magull,Le Bihan,Glionna,Polli,Raphino',
+'Ajax':'Van der Vliet,Visscher,Noordermeer,Kees,Knol,Noordam,Spitse,Van Hensbergen,Derks,Snoeijs,Smits',
+'Nhật Bản':'Yamashita,Shimizu,Koga,Ishikawa,Kitagawa,Hasegawa,Nagano,Miyazawa,Fujino,Ueki,Hamano',
+'Hàn Quốc':'Kim Min-jung,Choo Hyo-joo,Kim Hye-ri,Noh Jin-young,Jang Sel-gi,Ji So-yun,Kim Min-ji,Kang Chae-rim,Choe Yu-ri,Son Hwa-yeon,Jeong Da-bin',
+'Thái Lan':'Thichanan,Uraiporn,Phornphirun,Panitha,Natcha,Pitsamai,Pluemjai,Achiraya,Jiraporn,Saowalak,Taneekarn',
+'Philippines':'McDaniel,Long,Bonta,Hawkinson,Oka,Sawicki,Guillou,Frilles,Pasion,Beard,Ramirez',
+'Úc':'Arnold,Carpenter,Catley,Hunt,Kennedy,Gorry,Cooney-Cross,Wheeler,Raso,Kerr,Foord'},
+KITS:{'TP.HCM I':'#c8102e','Thái Nguyên T&T':'#16a34a','Hà Nội I':'#7c3aed','Phong Phú Hà Nam':'#1d4ed8','Than KSVN':'#ea580c','TP.HCM II':'#f472b6','Hà Nội II':'#0d9488','Ajax (Hà Lan)':'#e11d48','Arsenal (Anh)':'#ef0107','OL Lyonnes (Pháp)':'#f4f4f4','Barcelona (Tây Ban Nha)':'#a50044'},
+FL_CLUBS:{'GB-ENG':'Arsenal,Chelsea,Man City,Man United,Liverpool,Tottenham,London City Lionesses,Brighton',
+ES:'Barcelona,Real Madrid,Atlético,Real Sociedad,Athletic Club,Sevilla,Tenerife,Madrid CFF',
+IT:'Juventus,Roma,Inter,Milan,Fiorentina,Napoli,Lazio,Sassuolo',
+DE:'Bayern,Wolfsburg,Eintracht Frankfurt,Leverkusen,Freiburg,Hoffenheim,Werder Bremen,Köln',
+FR:'OL Lyonnes,PSG,Paris FC,Fleury,Nantes,Dijon,Strasbourg,Montpellier',
+BR:'Corinthians,Palmeiras,São Paulo,Cruzeiro,Ferroviária,Santos,Flamengo,Grêmio',
+AR:'Boca Juniors,River Plate,Racing,San Lorenzo,UAI Urquiza,Belgrano,Independiente,Newell\'s',
+JP:'Tokyo Verdy Beleza,Urawa Reds Ladies,INAC Kobe,Sanfrecce Hiroshima,Albirex Niigata,Cerezo Osaka,JEF United,Omiya Ardija',
+VN:dom.concat('Sơn La').join(',')}
+};
+let on=false;
+const apply=w=>{if(!!w===on)return;if(on)women.qSel=qSel;else men.qSel=qSel;on=!!w;use(on?women:men)};
+// hồ sơ nữ đã lưu từ trước còn mang tên CLB cũ
+const fix=()=>{if(!on||!PL||!PL.club||CLUBS.some(c=>c[0]===PL.club))return;PL.club='Hà Nội II';PL.lg=null;PL.offers=[];PL.clubPicked=0;store('pl',PL)};
+const _setW=setW;
+setW=w=>{rlRestore();apply(w);_setW(w);fix()};
+})();
+
+// ===== TRANG PHỤC: sân nhà / sân khách / thứ ba =====
+(()=>{
+// mỗi mẫu: áo,quần,tất[,kiểu,màu phụ] · kiểu: v sọc dọc, h sọc ngang, c dải giữa, s tay áo khác màu, g chuyển màu
+const K=(a,b,c)=>[a,b,c];
+const D={
+// CLB lớn (theo áo mùa 2026-27)
+'Arsenal':K('d50f25,ffffff,ffffff,s,ffffff','14213d,14213d,14213d','f7e27a,14213d,f7e27a'),
+'Chelsea':K('1b4fd1,1b4fd1,ffffff','111111,111111,111111','f2f2f2,f2f2f2,f2f2f2'),
+'Liverpool':K('9b0a23,9b0a23,9b0a23','f4f4f4,f4f4f4,f4f4f4','141414,141414,141414,c,7a1030'),
+'Man City':K('8fc8ee,a9d6f2,a9d6f2,g,f4f8fc','111111,111111,111111,c,f2c200','ffffff,14213d,ffffff,c,1f5fbf'),
+'Man United':K('da1a22,ffffff,111111','1f47b5,ffffff,1f47b5','f1ead6,5e1224,f1ead6,c,14503a'),
+'Tottenham':K('ffffff,14213d,ffffff','14213d,14213d,14213d,h,c2458c','6b2fa0,6b2fa0,6b2fa0'),
+'Barcelona':K('a50044,004d98,a50044,v,004d98','4b1f6f,111111,111111,g,111111','9fe0c0,14213d,9fe0c0'),
+'Real Madrid':K('ffffff,ffffff,ffffff','0f4d34,0f4d34,0f4d34','a8235f,a8235f,a8235f'),
+'Atlético':K('d5001f,1f3c88,d5001f,v,ffffff','111111,111111,111111,c,39ff14','d9d9d9,14213d,d9d9d9,h,b3132b'),
+'Bayern':K('c40d20,c40d20,c40d20,v,a80a1a','ffffff,ffffff,ffffff','161a3d,161a3d,161a3d,g,5b2a86'),
+'Dortmund':K('fde100,111111,fde100','151515,151515,151515','5a2d91,5a2d91,5a2d91'),
+'PSG':K('14306b,14306b,14306b,c,d50f25','ffffff,ffffff,ffffff,c,14306b','111111,111111,111111,c,d50f25'),
+'OL Lyonnes':K('ffffff,ffffff,ffffff,c,c8102e','14213d,14213d,14213d','c8102e,c8102e,c8102e'),
+'Inter':K('0b3d91,111111,111111,v,111111','ffffff,ffffff,ffffff,v,14306b','f2c200,14213d,f2c200'),
+'Milan':K('c8102e,ffffff,111111,v,111111','ffffff,ffffff,ffffff,c,c8102e','111111,111111,111111,c,ff3b30'),
+'Juventus':K('ffffff,ffffff,ffffff,v,111111','f4b6c2,111111,f4b6c2','111111,111111,111111,c,c9a227'),
+'Roma':K('8e1f2f,ffffff,111111','f1ead6,f1ead6,f1ead6,h,d8a100','111111,111111,111111'),
+'Ajax':K('ffffff,ffffff,ffffff,c,d2122e','111111,111111,111111,c,ff7a00','14306b,14306b,14306b'),
+// CLB và đội tuyển khác (màu truyền thống, áo phụ là mẫu gần đúng)
+'Sevilla':K('ffffff,ffffff,d2122e','d2122e,d2122e,d2122e','111111,111111,111111'),
+'Valencia':K('ffffff,111111,ffffff','f28c00,111111,f28c00','111111,111111,111111'),
+'Villarreal':K('ffe14d,ffe14d,ffe14d','14213d,14213d,14213d','ffffff,ffffff,ffffff'),
+'Real Sociedad':K('0a5fb4,ffffff,ffffff,v,ffffff','111111,111111,111111','e9d8a6,14213d,e9d8a6'),
+'Athletic Club':K('d5001f,111111,111111,v,ffffff','14503a,14503a,14503a','ffffff,ffffff,ffffff'),
+'Athletic Bilbao':K('d5001f,111111,111111,v,ffffff','14503a,14503a,14503a','ffffff,ffffff,ffffff'),
+'Leverkusen':K('111111,111111,111111,v,c8102e','2fb3a8,ffffff,2fb3a8','ffffff,ffffff,ffffff'),
+'Wolfsburg':K('65b32e,ffffff,65b32e','ffffff,65b32e,ffffff','14213d,14213d,14213d'),
+'Eintracht Frankfurt':K('111111,111111,111111,v,d2122e','ffffff,ffffff,ffffff','d2122e,111111,d2122e'),
+'PSV':K('d2122e,111111,ffffff,v,ffffff','111111,111111,111111','ffffff,ffffff,ffffff'),
+'Feyenoord':K('d2122e,111111,111111,s,ffffff','111111,111111,111111','ffffff,ffffff,ffffff'),
+'Napoli':K('12a0d7,ffffff,12a0d7','ffffff,12a0d7,ffffff','14213d,14213d,14213d'),
+'Marseille':K('ffffff,ffffff,ffffff','2faee0,14213d,2faee0','111111,111111,111111'),
+'Monaco':K('d2122e,ffffff,ffffff,c,ffffff','111111,111111,111111','a6e3c5,14213d,a6e3c5'),
+'Sài Gòn':K('1e3a8a,1e3a8a,1e3a8a','ffffff,ffffff,ffffff','f2c200,111111,f2c200'),
+'Hà Nội':K('5b2a86,5b2a86,5b2a86','ffffff,ffffff,ffffff','facc15,111111,facc15'),
+'Công an Hà Nội':K('c8102e,c8102e,c8102e','ffffff,ffffff,ffffff','f2c200,f2c200,f2c200'),
+'Thép Xanh Nam Định':K('f2d000,14213d,f2d000','ffffff,ffffff,ffffff','14213d,14213d,14213d'),
+'Thể Công - Viettel':K('d2122e,d2122e,d2122e','ffffff,ffffff,ffffff','111111,111111,111111'),
+'Hải Phòng':K('b3132b,b3132b,b3132b','ffffff,ffffff,ffffff','111111,111111,111111'),
+'Hoàng Anh Gia Lai':K('0b8f4d,0b8f4d,0b8f4d','ffffff,ffffff,ffffff','f2c200,111111,f2c200'),
+'Sông Lam Nghệ An':K('f2c200,f2c200,f2c200','ffffff,ffffff,ffffff','14213d,14213d,14213d'),
+'Thanh Hóa':K('f2c200,111111,f2c200','ffffff,ffffff,ffffff','111111,111111,111111'),
+'TP.HCM I':K('c8102e,c8102e,c8102e','ffffff,ffffff,ffffff','14306b,14306b,14306b'),
+'Thái Nguyên T&T':K('16a34a,16a34a,16a34a','ffffff,ffffff,ffffff','111111,111111,111111'),
+'Hà Nội I':K('6d28d9,6d28d9,6d28d9','ffffff,ffffff,ffffff','facc15,111111,facc15'),
+'Phong Phú Hà Nam':K('1d4ed8,1d4ed8,1d4ed8','ffffff,ffffff,ffffff','d2122e,d2122e,d2122e'),
+'Than KSVN':K('ea580c,111111,ea580c','ffffff,ffffff,ffffff','111111,111111,111111'),
+'Việt Nam':K('da251d,da251d,da251d','ffffff,ffffff,ffffff','f2c200,f2c200,f2c200'),
+'Thái Lan':K('1f47b5,1f47b5,1f47b5','d2122e,d2122e,d2122e','ffffff,ffffff,ffffff'),
+'Nhật Bản':K('1b2f8a,1b2f8a,1b2f8a','ffffff,ffffff,ffffff','111111,111111,111111'),
+'Hàn Quốc':K('d91f3a,111111,d91f3a','ffffff,ffffff,ffffff','111111,111111,111111'),
+'Indonesia':K('d2122e,ffffff,d2122e','ffffff,14503a,ffffff','111111,111111,111111'),
+'Malaysia':K('f2c200,111111,f2c200','14306b,14306b,14306b','ffffff,ffffff,ffffff'),
+'Philippines':K('1450b4,1450b4,1450b4','ffffff,ffffff,ffffff','d2122e,d2122e,d2122e'),
+'Úc':K('f8c300,0b5d3b,f8c300','0b3d2e,0b3d2e,0b3d2e','ffffff,ffffff,ffffff')};
+const hex=h=>'#'+h,parse=s=>{const[a,b,c,t,d]=s.split(',');return{a:hex(a),b:hex(b),c:hex(c),t:t||'',d:d?hex(d):''}};
+const kitsOf=name=>{const k=clubKey(name);if(D[k])return D[k];const col=KITS[name]||KITS[k];if(!col)return null;const x=col.slice(1);return[x+','+x+','+x,'f4f4f4,f4f4f4,f4f4f4','1b263b,1b263b,1b263b']};
+const rgb=s=>{const k=parse(s),mix=(p,q,w)=>{const x=new THREE.Color(p),y=new THREE.Color(q);return[x.r+(y.r-x.r)*w,x.g+(y.g-x.g)*w,x.b+(y.b-x.b)*w]};return mix(k.a,k.d||k.a,{v:.5,h:.35,g:.4,c:.2}[k.t]||0)};
+const far=(s,t)=>{const a=rgb(s),b=rgb(t);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])};
+const auto=(mine,list)=>{let i=list.findIndex(s=>far(mine,s)>.6);if(i<0)i=list.map(s=>far(mine,s)).reduce((m,v,j,a)=>v>a[m]?j:m,0);return i};
+const saved=()=>store('kits')||{},setSaved=(n,i)=>{const o=saved(),k=clubKey(n);if(i<0)delete o[k];else o[k]=i;store('kits',o)};
+let foePick=-1;
+const choose=(a,b)=>{const A=kitsOf(a),B=kitsOf(b),mine=A?A[saved()[clubKey(a)]||0]:null;let other=null;if(B)other=B[foePick>=0?foePick:auto(mine||'d62828,ffffff,ffffff',B)];return[mine,other]};
+window.matchKits=(m,foe)=>{if(m==='street'||duo)return null;const q=m==='quick'&&!!QK;if(!q)foePick=-1;const mine=q?QK.a:m==='pro'?(PL.natNow?'Việt Nam':PL.club):'';const r=choose(mine,q?QK.b:foe);return r[0]||r[1]?r:null};
+// hoa văn áo
+const tex={};
+const shirtTex=k=>{const id=k.a+k.d+k.t;if(tex[id])return tex[id];const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle=k.a;x.fillRect(0,0,128,64);x.fillStyle=k.d;
+if(k.t==='v')for(let i=0;i<12;i+=2)x.fillRect(i*128/12,0,128/12,64);
+if(k.t==='h')for(let i=1;i<6;i+=2)x.fillRect(0,i*64/6,128,64/6);
+if(k.t==='c')for(const u of[32,96])x.fillRect(u-7,0,14,64);
+if(k.t==='g'){const g_=x.createLinearGradient(0,0,0,64);g_.addColorStop(.2,k.a);g_.addColorStop(1,k.d);x.fillStyle=g_;x.fillRect(0,0,128,64)}
+const t=new THREE.CanvasTexture(c);t.colorSpace='srgb';return tex[id]=t};
+window.paint=(p,s)=>{if(!s)return;const k=parse(s),set=(m,col)=>m.material.color.set(col),torso=p.children[0],shoulder=p.children[1],hips=p.children[2];
+if('vhcg'.includes(k.t)&&k.t){torso.material.map=torso.userData.map=shirtTex(k);torso.material.needsUpdate=true;set(torso,'#ffffff')}else set(torso,k.a);
+set(shoulder,k.a);set(hips,k.b);
+p.legs.forEach(q=>{q.joint.children.filter(o=>o.isMesh).slice(0,2).forEach(o=>set(o,k.c));
+const sh=new THREE.Mesh(new THREE.CylinderGeometry(.148,.14,.22,10),new THREE.MeshLambertMaterial({color:k.b}));sh.position.y=-.1;q.add(sh)});
+p.arms.forEach(q=>set(q.children.find(o=>o.isMesh),k.t==='s'?k.d:k.a));
+p.shirtC=torso.userData.map?0xffffff:new THREE.Color(k.a).getHex();p.top=[torso]};
+// hình xem trước
+let uid=0;
+const figure=s=>{const k=parse(s),id='kt'+(++uid),body='M18 4 4 12l6 12 7-3v31h26V21l7 3 6-12L42 4q-12 9-24 0z';let deco='';
+if(k.t==='v')for(let i=0;i<6;i++)deco+='<rect x="'+(8+i*9)+'" y="0" width="4.5" height="54" fill="'+k.d+'"/>';
+if(k.t==='h')for(let i=0;i<4;i++)deco+='<rect x="0" y="'+(14+i*10)+'" width="60" height="5" fill="'+k.d+'"/>';
+if(k.t==='c')deco='<rect x="24" y="0" width="12" height="54" fill="'+k.d+'"/>';
+if(k.t==='s')deco='<path d="M18 4 4 12l6 12 7-3V5zM42 4l14 8-6 12-7-3V5z" fill="'+k.d+'"/>';
+if(k.t==='g')deco='<rect y="0" width="60" height="54" fill="url(#g'+id+')"/>';
+return'<svg width="60" height="112" viewBox="0 0 60 112"><defs><clipPath id="'+id+'"><path d="'+body+'"/></clipPath><linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="'+k.a+'"/><stop offset="1" stop-color="'+k.d+'"/></linearGradient></defs>'+
+'<g clip-path="url(#'+id+')"><rect width="60" height="54" fill="'+k.a+'"/>'+deco+'</g><path d="'+body+'" fill="none" stroke="#888"/>'+
+'<path d="M17 54h26l3 26H33l-3-14-3 14H14z" fill="'+k.b+'" stroke="#888"/>'+
+'<path d="M17 84h9v26h-9zM34 84h9v26h-9z" fill="'+k.c+'" stroke="#888"/></svg>'};
+const LABEL=['Sân nhà','Sân khách','Thứ ba'];
+const row=(side,name,sel)=>{const list=kitsOf(name);if(!list)return'';return'<p style="margin:6px 0"><b>👕 '+esc(name)+'</b><br>'+list.map((s,i)=>'<button data-a="kit:'+side+':'+i+'" style="margin:3px;padding:5px;min-width:0;vertical-align:top'+(i===sel?';background:#ffd23f;color:#111':'')+'">'+figure(s)+'<br><small>'+(i===sel?'✅ ':'')+LABEL[i]+'</small></button>').join('')+'</p>'};
+window.kitHome=name=>{const l=kitsOf(name);return l?parse(l[0]):null};
+window.kitFigure=name=>{const l=kitsOf(name);return l?figure(l[0]):''};
+const _qp=quickPick;
+quickPick=()=>{_qp();const a=qSel.a,b=qSel.b,A=kitsOf(a),B=kitsOf(b),ai=saved()[clubKey(a)]||0,bi=foePick>=0?foePick:B?auto(A?A[ai]:'d62828,ffffff,ffffff',B):0;
+home.querySelector('[data-a="qgo"]').insertAdjacentHTML('beforebegin',row('a',a,ai)+row('b',b,bi)+'<br>');
+home.querySelectorAll('select').forEach(e=>{const f=e.onchange;e.onchange=ev=>{if(e.id==='b'||e.id==='lb')foePick=-1;f.call(e,ev)}})};
+const myClub=who=>who==='rl'?RL.club:PL.club;
+const wardrobe=who=>{const n=myClub(who),nat=who!=='rl';page('<h2>Trang phục</h2>'+(kitsOf(n)?row(who,n,saved()[clubKey(n)]||0):'<p>Đội này chưa có bộ trang phục riêng.</p>')+(nat?row('vn','Việt Nam',saved()['Việt Nam']||0):'')+'<br>'+btnH(who==='rl'?'rl:home':'p:tab:home','Xong'))};
+window.wardrobe=wardrobe;
+home.addEventListener('click',e=>{const d=e.target.closest('button');if(!d||!d.dataset.a)return;const[k,x,i]=d.dataset.a.split(':');if(k!=='kit')return;
+if(x==='open')return wardrobe(i);
+const y=home.scrollTop;if(x==='a'){setSaved(qSel.a,+i);quickPick()}else if(x==='b'){foePick=+i;quickPick()}else{setSaved(x==='vn'?'Việt Nam':myClub(x),+i);wardrobe(x==='vn'?'me':x)}home.scrollTop=y});
+})();
+
+// ===== LOGO (thiết kế riêng cho game) và BẢNG TỈ SỐ theo giải =====
+(()=>{
+const SHAPE={circle:'M20 2a18 18 0 1 1-.1 0z',shield:'M4 4h32v18q0 12-16 17Q4 34 4 22z',hex:'M20 1 37 11v18L20 39 3 29V11z',diamond:'M20 1 39 20 20 39 1 20z',square:'M8 3h24q5 0 5 5v24q0 5-5 5H8q-5 0-5-5V8q0-5 5-5z',pennant:'M4 3h32L20 39z',oct:'M12 2h16l10 10v16L28 38H12L2 28V12z'};
+const MOTIF={star:'M20 9l3 7 8 .6-6 5 2 8-7-4.4-7 4.4 2-8-6-5 8-.6z',wave:'M8 17q6-6 12 0t12 0v5q-6 6-12 0t-12 0zM8 26q6-6 12 0t12 0v3q-6 6-12 0t-12 0z',tower:'M12 30V14h3v3h3v-3h4v3h3v-3h3v16zM18 30v-6h4v6z',sun:'M20 13a7 7 0 1 1-.1 0zM19 6h2v5h-2zM19 29h2v5h-2zM6 19h5v2H6zM29 19h5v2h-5z',bolt:'M23 7 11 23h7l-2 11 13-17h-8z',wings:'M20 28 7 13l13 7 13-7zM20 33 10 23l10 5 10-5z',lotus:'M20 9q7 9 0 20-7-11 0-20zM8 17q11 1 11 13Q9 29 8 17zM32 17q-1 12-11 13 0-12 11-13z',comet:'M27 8a6 6 0 1 1-.1 0zM21 16 7 32l18-12z',leaf:'M10 30Q8 11 31 9q1 22-19 22l13-15z',peak:'M6 30 16 12l6 9 4-6 8 15z',ball:'M20 9a11 11 0 1 1-.1 0zM20 15l5 4-2 6h-6l-2-6z'};
+const emblem=(c,size)=>'<svg class="emb" width="'+size+'" height="'+size+'" viewBox="0 0 40 40" style="vertical-align:middle"><path d="'+SHAPE[c[0]]+'" fill="'+c[2]+'" stroke="'+c[3]+'" stroke-width="2"/><path d="'+MOTIF[c[1]]+'" fill="'+c[3]+'" fill-rule="evenodd"/></svg>';
+// [hình, biểu tượng, nền, nét, kiểu bảng tỉ số]
+const COMP={vn:['shield','lotus','#c8102e','#ffd23f','bar'],vnw:['circle','lotus','#7c2d92','#ffc6e0','pill'],
+eng:['hex','tower','#3b1466','#4be0e0','split'],esp:['circle','sun','#e2492f','#ffffff','stack'],ned:['oct','leaf','#f26a1b','#ffffff','slant'],jpn:['square','wave','#0f4c81','#ffffff','line'],
+ger:['square','bolt','#b30000','#ffffff','block'],fra:['pennant','wings','#0b1f4d','#d9ff43','pill'],ita:['diamond','peak','#0057b8','#7ef0c1','slant'],
+c1:['circle','comet','#0a0f3d','#a9c4ff','center'],nat:['circle','ball','#14503a','#ffd23f','stack'],cup:['shield','star','#8a5a12','#ffe9a8','block'],youth:['hex','ball','#1d8a4e','#ffffff','pill'],
+friendly:['square','ball','#33415c','#ffffff','line'],street:['oct','bolt','#222222','#ffd23f','chalk'],coach:['shield','wings','#155e75','#a5f3fc','split']};
+const LAND={'Anh':'eng','Tây Ban Nha':'esp','Hà Lan':'ned','Nhật Bản':'jpn','Đức':'ger','Pháp':'fra','Ý':'ita'};
+const home_=()=>W?'vnw':'vn',leagueOf=n=>LAND[landOf(n)]||home_();
+const compNow=()=>{if(street)return'street';if(mode==='quick'){if(!QK||duo)return'friendly';const x=landOf(QK.a),y=landOf(QK.b);return x&&y&&x!==y?'c1':x?LAND[x]:y?'c1':home_()}
+if(mode==='cup'||mode==='coach')return G&&G.type==='cup'?'cup':'coach';if(mode==='real')return rlCupOn?(RL.tier>=4?'c1':RL.age<18?'youth':'cup'):RL.tier<0?'youth':leagueOf(RL.club);
+if(mode==='pro')return PL.natNow?'nat':leagueOf(PL.club);return'friendly'};
+// logo CLB: màu theo áo sân nhà, hình và biểu tượng chọn theo tên
+const hash=s=>{let h=5;for(const ch of s)h=(h*31+ch.codePointAt(0))%100003;return h};
+const light=c=>{const x=new THREE.Color(c);return x.r*.3+x.g*.6+x.b*.1>.5};
+const crest=(name,size)=>{const k=window.kitHome&&kitHome(name),n=clubKey(name),h=hash(n),col=k?k.a:['#d62828','#1d4ed8','#14503a','#7b2cbf'][h%4];let edge=k&&k.d&&k.d!==col?k.d:k&&k.b!==col?k.b:'';if(!edge||light(edge)===light(col))edge=light(col)?'#14213d':'#ffffff';
+const shapes=['circle','shield','hex','diamond','square','oct'],motifs=['star','wave','tower','sun','bolt','wings','lotus','comet','leaf','peak','ball'];return emblem([shapes[h%shapes.length],motifs[(h>>3)%motifs.length],col,edge],size)};
+window.crest=crest;
+// bảng tỉ số
+const st=document.createElement('style');st.textContent=
+'.sc{font:700 14px system-ui;color:#fff;white-space:nowrap}.sc .r{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--bg)}.sc .g{background:var(--ac);color:#111;padding:1px 9px;border-radius:4px;font-size:16px}.sc .t{font-size:12px;padding:2px 8px;background:#000b;width:max-content}'+
+'.bar .r{border-left:6px solid var(--ac);border-radius:8px 8px 8px 0}.bar .t{border-radius:0 0 8px 8px}'+
+'.pill .r{border-radius:30px;border:2px solid var(--ac);padding:4px 12px}.pill .g{border-radius:20px}.pill .t{margin:3px 0 0 14px;border-radius:20px}'+
+'.split .r{background:#fff;color:#1b1033;border-bottom:4px solid var(--bg)}.split .g{background:var(--bg);color:var(--ac);border-radius:0}.split .t{background:var(--ac);color:#111}'+
+'.slant .r{clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);padding-right:22px}.slant .g{transform:skewX(-12deg);border-radius:0}.slant .t{background:var(--ac);color:#111;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);padding-right:16px}'+
+'.line .r{background:#000a;border-bottom:3px solid var(--ac)}.line .g{background:none;color:var(--ac)}.line .t{background:var(--bg)}'+
+'.block .r{gap:0;padding:0}.block .r>*{padding:5px 8px}.block .g{background:#fff;border-radius:0}.block .r>.g{padding:4px 10px}.block .t{background:var(--ac);color:#111}'+
+'.center .r{border-radius:4px 18px 4px 18px;box-shadow:0 0 10px var(--ac);border:1px solid var(--ac)}.center .g{background:none;color:#fff;border:1px solid var(--ac)}.center .t{margin:3px auto 0;border-radius:10px}'+
+'.stack .r{padding:2px 8px}.stack .r .g{margin-left:auto}.stack .n{min-width:110px}.stack{display:grid;grid-template-columns:auto;width:max-content}.stack .t{width:auto;background:var(--ac);color:#111}'+
+'.chalk .r{background:#2b2b2bcc;border:2px dashed var(--ac);border-radius:4px}';
+document.head.appendChild(st);
+let last='';
+scoreboard=()=>{const key=compNow(),c=COMP[key],time_='⏱ '+clock()+'   '+'▮'.repeat(Math.ceil(stam*5)),sig=[key,TA,TB,a,b,time_].join('|');if(sig===last&&sb.firstChild)return;last=sig;
+const side=n=>crest(n,18)+'<span class="n">'+esc(n)+'</span>',body=c[4]==='stack'?'<div class="r">'+emblem(c,20)+side(TA)+'<b class="g">'+a+'</b></div><div class="r">'+emblem(['square','ball','transparent','transparent'],20)+side(TB)+'<b class="g">'+b+'</b></div>':'<div class="r">'+emblem(c,24)+side(TA)+'<b class="g">'+a+' – '+b+'</b>'+side(TB)+'</div>';
+sb.style.background='none';sb.style.border='0';sb.style.padding='0';sb.innerHTML='<div class="sc '+c[4]+'" style="--bg:'+c[2]+';--ac:'+c[3]+'">'+body+'<div class="t">'+time_+'</div></div>'};
+// gắn logo vào tiêu đề giải, bảng xếp hạng và màn chọn đội
+const titleKey=t=>/C1/.test(t)?'c1':/Siêu cúp|Cúp Quốc gia|Cúp (Đồng|Bạc|Vàng|Kim)|loại trực tiếp|^Giải đấu/.test(t)?'cup':/U\d+ Quốc gia|Phù Đổng|xóm/.test(t)?'youth':/Giải vô địch|Huấn luyện viên$/.test(t)?'coach':/V\.League|VĐQG nữ/.test(t)?home_():'';
+const decorate=()=>{home.querySelectorAll('h1,h2,h3').forEach(h=>{if(h.querySelector('.emb'))return;const k=titleKey(h.textContent.trim());if(k)h.insertAdjacentHTML('afterbegin',emblem(COMP[k],34)+' ')});
+home.querySelectorAll('td').forEach(td=>{if(td.querySelector('.emb'))return;const n=td.textContent.trim();if(n&&window.kitHome&&kitHome(n))td.insertAdjacentHTML('afterbegin',crest(n,16)+' ')});
+home.querySelectorAll('p>b').forEach(e=>{const t=e.textContent;if(t.startsWith('👕 ')&&!e.querySelector('.emb'))e.insertAdjacentHTML('afterbegin',crest(t.slice(3),30)+' ')});
+home.querySelectorAll('select#la,select#lb').forEach(s=>{if(s.previousElementSibling&&s.previousElementSibling.classList.contains('emb'))return;const k=LAND[s.value]||home_();s.insertAdjacentHTML('beforebegin',emblem(COMP[k],30)+' ')})};
+new MutationObserver(decorate).observe(home,{childList:true,subtree:true});
+window.__comp={COMP,emblem,compNow};
+})();
+</script>
+<script>(()=>{
+const $=(t,css,txt,par)=>{const e=document.createElement(t);e.style.cssText=css;if(txt)e.textContent=txt;(par||document.body).appendChild(e);return e};
+const BTN='font:bold 16px sans-serif;padding:12px 16px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;margin:6px;touch-action:none';
+const open=$('button',BTN+';position:fixed;right:8px;bottom:8px;z-index:50','🌍 Thế giới mở');
+setInterval(()=>{open.style.display=!on&&home.style.display!=='none'?'':'none'},300);
+let on=false,ui,info,R,sc,cam,ball,peer,host,conns=[],link,me,myId,ps={},jx=0,jy=0,kick=false,keys={},last,sent=0,code='';
+const bv={x:0,z:0},COL=[0xd62828,0x1d4ed8,0xf77f00,0x7b2cbf,0x2a9d8f,0xffd166,0xe63980,0x222222],LX=150,LZ=110;
+let walls=[],pools=[],plan=[],balls=[],mini,big=false;
+const PITCH=[[-25,27],[25,-27],[75,27]];
+function city(){walls=[];pools=[];plan=[];const geo=new THREE.BoxGeometry(1,1,1),mats={};
+const mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
+const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);sc.add(m);return m};
+const flat=(w,d,c,x,z,y)=>{bx(w,.02,d,c,x,y||.02,z);plan.push([x,z,w,d,c])};
+const label=(t,x,y,z)=>{const g=new THREE.Group();g.position.set(x,0,z);sc.add(g);tag(g,t);g.tag.position.y=y;g.tag.scale.set(9,2.25,1)};
+const house=(x,z,w,d,h,c,roof)=>{bx(w,h,d,c,x,h/2,z);bx(w+.6,.5,d+.6,roof||0x7f4f24,x,h+.25,z);
+for(let y=2.2;y<h-.5;y+=2.6)bx(w+.1,1,d*.6,0xbde0fe,x,y,z),bx(w*.6,1,d+.1,0xbde0fe,x,y,z);bx(1.4,2,.2,0x3d2b1f,x,1,z+d/2+.1);walls.push([x,z,w/2+.4,d/2+.4]);plan.push([x,z,w,d,c])};
+const tree=(x,z)=>{bx(.5,2,.5,0x6f4518,x,1,z);bx(2.4,2.4,2.4,0x2d6a4f,x,3,z)};
+bx(LX*2+40,.2,LZ*2+40,0x8ab17d,0,-.12,0);
+for(const x of[-100,-50,0,50,100]){flat(9,LZ*2,0x444444,x,0,.01);for(let z=-LZ+4;z<LZ;z+=8)bx(.25,.02,3,0xffffff,x,.04,z)}
+for(const z of[-55,0,55]){flat(LX*2,9,0x444444,0,z,.015);for(let x=-LX+4;x<LX;x+=8)bx(3,.02,.25,0xffffff,x,.045,z)}
+const pitch=(x,z,c,name)=>{flat(36,24,c,x,z,.04);for(const d of[-11,11])bx(34,.02,.2,0xffffff,x,.07,z+d);for(const d of[-17,0,17])bx(.2,.02,22,0xffffff,x+d,.07,z);
+for(const d of[-17,17]){for(const s of[-3,3])bx(.2,2.4,.2,0xffffff,x+d,1.2,z+s);bx(.2,.2,6.2,0xffffff,x+d,2.4,z)}label(name,x,6,z-12)};
+pitch(...PITCH[0],0x9a9a9a,'Sân bê tông');pitch(...PITCH[1],0xb5793f,'Sân đất');pitch(...PITCH[2],0x3a9d3a,'Sân cỏ');
+const special={'-25,27':1,'25,-27':1,'75,27':1};
+const put=(x,z,fn)=>{special[x+','+z]=1;fn(x,z)};
+put(-25,-27,(x,z)=>{house(x,z-12,34,10,11,0xf2cc8f,0xbc4749);house(x-14,z+3,7,16,8,0xf2cc8f,0xbc4749);flat(24,18,0xd9d9d9,x+4,z+5);bx(.2,9,.2,0xdddddd,x+4,4.5,z+5);bx(3,1.8,.1,0xda251d,x+5.6,8,z+5);label('Trường học',x,15,z-12)});
+put(25,27,(x,z)=>{flat(36,30,0xede0d4,x,z);flat(24,15,0x219ebc,x,z,.06);pools.push([x,z,12,7.5]);for(let i=-9;i<=9;i+=4.5)bx(.2,.1,15,0xffffff,x+i,.1,z);label('Hồ bơi',x,6,z-13)});
+put(-75,27,(x,z)=>{flat(38,38,0x52b788,x,z);flat(14,9,0x48cae4,x,z,.06);for(let i=0;i<16;i++)tree(x+Math.cos(i*.39)*16,z+Math.sin(i*.39)*16);label('Công viên',x,7,z)});
+put(75,-27,(x,z)=>{house(x,z,32,22,16,0xf8f9fa,0xd62828);bx(2,6,.3,0xd62828,x,11,z+11.2);bx(6,2,.3,0xd62828,x,11,z+11.2);label('Bệnh viện',x,21,z)});
+put(-75,-27,(x,z)=>{for(const d of[-9,9])house(x+d,z,14,24,6,d<0?0xf4a261:0x2a9d8f);label('Chợ',x,11,z)});
+let n=0;for(const z of[-82,-27,27,82])for(const x of[-125,-75,-25,25,75,125]){if(special[x+','+z])continue;
+for(const[a,b]of[[-10,-10],[10,-10],[-10,10],[10,10]]){const h=6+(n*7%5)*(Math.abs(z)>60?4:2);house(x+a,z+b,11,11,h,[0xf4a261,0xe76f51,0x457b9d,0xe9c46a,0xa8dadc,0xcdb4db][n++%6])}tree(x,z);tree(x,z+18)}}
+function push(o,r){for(const[x,z,w,d]of walls){const dx=o.x-x,dz=o.z-z,ex=w+r-Math.abs(dx),ez=d+r-Math.abs(dz);if(ex>0&&ez>0){if(ex<ez){o.x+=Math.sign(dx)*ex;return 1}o.z+=Math.sign(dz)*ez;return 2}}return 0}
+const KIND=[['Xe đạp',16,.7],['Xe máy',24,.8],['Ô tô',28,1.6],['Xe buýt',18,2.4]];
+const SPOT=[[-38,45,0],[-31,45,1],[-22,45,2],[-9,45,3],[20,8,2],[60,48,1],[-60,-8,2],[8,-48,0],[95,20,3],[-95,60,2],[55,-70,1],[-12,62,2]];
+let cars=[],act,spd=0;
+function fleet(){const geo=new THREE.BoxGeometry(1,1,1),wg=new THREE.CylinderGeometry(1,1,1,14),lm=c=>new THREE.MeshLambertMaterial({color:c}),dark=lm(0x111111);
+cars=SPOT.map(([x,z,t],i)=>{const g=new THREE.Group(),c=lm([0xd62828,0x1d4ed8,0xffd166,0x2a9d8f][i%4]);
+const b=(w,h,d,y,m,x0)=>{const o=new THREE.Mesh(geo,m||c);o.scale.set(w,h,d);o.position.set(x0||0,y,0);g.add(o)};
+const wheel=(x0,z0,r)=>{const o=new THREE.Mesh(wg,dark);o.scale.set(r,.25,r);o.rotation.x=Math.PI/2;o.position.set(x0,r,z0);g.add(o)};
+if(t<2){wheel(.75,0,.45);wheel(-.75,0,.45);b(1.4,t?.45:.12,t?.45:.12,t?.7:.75);b(.12,.7,.12,1,c,.65);b(.12,.08,.8,1.35,dark,.65);b(.5,.12,.3,.98,dark,-.3)}
+else{const L=t===2?4:8,H=t===2?.8:2.4;b(L,H,2.2,.5+H/2);if(t===2)b(2.2,.7,2,1.65,lm(0xbde0fe),-.3);else b(L+.05,.8,2.25,2.1,lm(0xbde0fe));
+for(const x0 of[L*.33,-L*.33])for(const z0 of[1.1,-1.1])wheel(x0,z0,.5)}
+g.position.set(x,0,z);sc.add(g);return{g,t,x,z,r:0}})}
+const nearCar=()=>cars.findIndex((c,i)=>Math.hypot(c.x-me.x,c.z-me.z)<KIND[c.t][2]+2.5&&!Object.values(ps).some(q=>q.v===i));
+function ride(){if(!me)return;if(me.v>=0){const c=cars[me.v],r=KIND[c.t][2]+.8;me.v=-1;me.x=num(me.x+Math.sin(me.r)*r,LX);me.z=num(me.z+Math.cos(me.r)*r,LZ);push(me,.5)}
+else{const i=nearCar();if(i>=0){const c=cars[i];me.v=i;me.x=c.x;me.z=c.z;me.r=c.r}}spd=0}
+const SAY=['Chuyền đây!','Hay quá!','Lại đây!','Xin lỗi','👏','😂'];
+let score,run=false,board,flash,bubbles={},said=0;
+function goal(i,side){score[i][side]++;balls[i].position.set(PITCH[i][0],.45,PITCH[i][1]);balls[i].v.x=balls[i].v.z=0;cheer(i)}
+function cheer(i){flash.textContent='⚽ VÀO! '+['Sân bê tông','Sân đất','Sân cỏ'][i]+' '+score[i].join(' – ');clearTimeout(flash.t);flash.t=setTimeout(()=>{if(flash)flash.textContent=''},2500)}
+function bubble(id,i){const q=ps[id];if(!q||!SAY[i])return;if(bubbles[id])sc.remove(bubbles[id].g);const g=new THREE.Group();tag(g,SAY[i]);g.tag.position.y=0;g.tag.scale.set(3.6,.9,1);sc.add(g);bubbles[id]={g,end:performance.now()+2500}}
+function tell(id,i){bubble(id,i);conns.forEach(c=>c.open&&c.send({t:'c',id,i}))}
+function say(i){if(!me||performance.now()-said<1000)return;said=performance.now();if(host)tell(myId,i);else if(link&&link.open)link.send({t:'chat',i})}
+function extras(){score=PITCH.map(()=>[0,0]);run=false;bubbles={};
+const txt='position:absolute;left:0;right:0;pointer-events:none;text-shadow:0 1px 3px #000;font:bold ';
+board=$('div',txt+'16px sans-serif;top:32px','',ui);flash=$('div',txt+'30px sans-serif;top:110px;color:#ffd166','',ui);
+const at=(t,css,down,up)=>{const b=$('button',BTN+';position:absolute;'+css,t,ui);b.onpointerdown=down;if(up)b.onpointerup=b.onpointercancel=b.onpointerleave=up;return b};
+at('Chuyền','right:24px;bottom:140px',()=>{kick=2});at('Chạy nhanh','right:120px;bottom:130px',()=>{run=true},()=>{run=false});
+const list=$('div','position:absolute;top:56px;left:170px;right:110px;display:none','',ui);
+SAY.forEach((t,i)=>$('button',BTN+';font-size:14px;padding:8px 10px;margin:3px',t,list).onclick=()=>{say(i);list.style.display='none'});
+at('💬','right:8px;top:86px',()=>{list.style.display=list.style.display==='none'?'':'none'})}
+function drawMap(){const c=mini,k=c.width/(LX*2),g=c.getContext('2d'),X=x=>(x+LX)*k,Z=z=>(z+LZ)*k;g.fillStyle='#8ab17d';g.fillRect(0,0,c.width,c.height);
+for(const[x,z,w,d,col]of plan){g.fillStyle='#'+col.toString(16).padStart(6,'0');g.fillRect(X(x-w/2),Z(z-d/2),w*k,d*k)}
+g.font='bold '+(big?15:0)+'px sans-serif';g.textAlign='center';g.fillStyle='#000';
+if(big)for(const[t,x,z]of[['Bê tông',-25,27],['Sân đất',25,-27],['Sân cỏ',75,27],['Trường',-25,-27],['Hồ bơi',25,27],['Công viên',-75,27],['Bệnh viện',75,-27],['Chợ',-75,-27]])g.fillText(t,X(x),Z(z));
+for(const c of cars){g.fillStyle='#ff0';g.fillRect(X(c.x)-4,Z(c.z)-4,8,8)}
+for(const id in ps){const q=ps[id];g.fillStyle=q===me?'#fff':'#f00';g.beginPath();g.arc(X(q.x),Z(q.z),big?6:4,0,7);g.fill();g.stroke()}}
+
+const num=(v,m)=>Number.isFinite(v)?Math.max(-m,Math.min(m,v)):0;
+function lib(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=$('script','');s.onload=ok;s.onerror=no;s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'})}
+function lobby(){on=true;ui=$('div','position:fixed;inset:0;z-index:60;background:#0b132b;color:#fff;font-family:sans-serif;text-align:center;overflow:hidden');
+const box=$('div','padding:40px 16px','',ui);$('h2','','Thế giới mở',box);
+const nm=$('input','font-size:16px;padding:10px;margin:6px','',box);nm.placeholder='Tên của bạn';nm.maxLength=12;try{nm.value=(JSON.parse(localStorage.getItem('acc_cur'))||'').slice(0,12)}catch(e){}$('br','','',box);
+const cd=$('input','font-size:16px;padding:10px;margin:6px;text-transform:uppercase','',box);cd.placeholder='Mã phòng';cd.maxLength=5;$('br','','',box);
+const make=$('button',BTN,'Tạo phòng',box),join=$('button',BTN,'Vào phòng',box),back=$('button',BTN,'Quay lại',box);info=$('p','','',box);
+back.onclick=quit;
+const go=async h=>{const name=nm.value.trim()||'Khách';code=h?Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join(''):cd.value.trim().toUpperCase();
+if(code.length!==5){info.textContent='Mã phòng gồm 5 ký tự';return}
+make.disabled=join.disabled=true;info.textContent='Đang kết nối…';
+clearTimeout(window.owT);window.owT=setTimeout(()=>{if(on&&!me&&info.isConnected){info.textContent='Không kết nối được. Hãy mở game bằng link web trên Safari hoặc Chrome, không mở trong khung xem file.';make.disabled=join.disabled=false;if(peer)peer.destroy();peer=null}},15000);
+const fail=t=>{info.textContent=t;make.disabled=join.disabled=false;if(peer)peer.destroy();peer=null};
+try{await lib()}catch(e){return fail('Không tải được PeerJS, kiểm tra mạng')}
+if(!on)return;host=h;peer=h?new Peer('vfb-'+code):new Peer();
+peer.on('error',e=>{if(!me)fail(e.type==='peer-unavailable'?'Không thấy phòng này':'Lỗi kết nối: '+e.type)});
+peer.on('open',id=>{myId=id;if(h){start(box,name);accept()}else{link=peer.connect('vfb-'+code);
+const wait=setTimeout(()=>{if(!me)fail('Không nối được tới chủ phòng')},12000);
+link.on('open',()=>{clearTimeout(wait);link.send({t:'hi',name});start(box,name)});link.on('data',onState);
+link.on('close',()=>{if(on){alert('Phòng đã đóng');quit()}})}})};
+make.onclick=()=>go(true);join.onclick=()=>go(false)}
+function add(id,name,col){const p=player(col);S.remove(p);sc.add(p);tag(p,String(name).slice(0,12));return ps[id]={p,name,col,x:0,z:0,r:0,v:-1}}
+function start(box,name){box.remove();ps={};R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);ui.appendChild(R.domElement);
+sc=new THREE.Scene();sc.background=new THREE.Color(0x8ecae6);cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,300);
+sc.add(new THREE.HemisphereLight(0xffffff,0x445544,1));
+city();balls=PITCH.map(([x,z])=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.45,1),new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}));m.position.set(x,.45,z);m.v={x:0,z:0};sc.add(m);return m});
+fleet();spd=0;
+extras();
+me=add(myId,name,COL[host?0:1]);me.x=-28;me.z=29;
+$('div','position:absolute;top:8px;left:0;right:0;text-shadow:0 1px 3px #000;font:bold 18px sans-serif','Mã phòng: '+code,ui);
+$('button',BTN+';position:absolute;top:30px;right:8px','Thoát',ui).onclick=quit;
+big=false;mini=$('canvas','position:absolute;left:8px;top:8px;width:150px;border:2px solid #fff;border-radius:6px;z-index:2','',ui);mini.width=600;mini.height=440;
+mini.onclick=()=>{big=!big;mini.style.width=big?'min(92vw,110vh)':'150px'};
+const pad=$('div','position:absolute;left:20px;bottom:30px;width:130px;height:130px;border-radius:50%;background:#fff4;touch-action:none','',ui);
+const stk=e=>{const r=pad.getBoundingClientRect();let x=(e.clientX-r.left-65)/45,y=(e.clientY-r.top-65)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y};
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);stk(e)};pad.onpointermove=e=>{if(e.buttons)stk(e)};pad.onpointerup=pad.onpointercancel=()=>{jx=jy=0};
+$('button',BTN+';position:absolute;right:24px;bottom:50px;padding:28px 24px;border-radius:50%','Sút',ui).onpointerdown=()=>{kick=true};
+act=$('button',BTN+';position:absolute;right:120px;bottom:56px;display:none;background:#e76f51','',ui);act.onpointerdown=ride;
+last=performance.now();requestAnimationFrame(loop)}
+function accept(){peer.on('connection',c=>{c.on('data',d=>{if(!on||!d)return;let q=ps[c.peer];
+if(d.t==='hi'&&!q){if(conns.length>=7){c.close();return}conns.push(c);q=add(c.peer,String(d.name||'Khách'),COL[conns.length]);q.z=29;q.x=-28+conns.length*2}
+else if(d.t==='me'&&q){q.x=num(d.x,LX);q.z=num(d.z,LZ);q.r=num(d.r,7);const v=d.v;
+if(v===-1)q.v=-1;else if(cars[v]&&!Object.values(ps).some(o=>o!==q&&o.v===v)&&(q.v===v||Math.hypot(cars[v].x-q.x,cars[v].z-q.z)<10))q.v=v;if(d.k)shoot(q,d.k)}
+else if(d.t==='chat'&&q&&performance.now()-(q.said||0)>900){q.said=performance.now();tell(c.peer,d.i)}});
+c.on('close',()=>{conns=conns.filter(o=>o!==c);const q=ps[c.peer];if(q){sc.remove(q.p);delete ps[c.peer]}})})}
+function shoot(q,k){for(const m of balls){const b=m.position;if(Math.hypot(b.x-q.x,b.z-q.z)>=2.2)continue;let ux=Math.cos(q.r),uz=-Math.sin(q.r),v=24;
+if(k===2){v=12;let best=40;for(const o of Object.values(ps)){if(o===q||o.v>=0)continue;const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<best&&d>.1){best=d;ux=(o.x-b.x)/d;uz=(o.z-b.z)/d;v=Math.min(30,d*.95+3)}}}
+m.v.x=ux*v;m.v.z=uz*v}}
+function onState(d){if(!on||!me||!d)return;if(d.t==='c')return bubble(d.id,d.i);if(d.t!=='s')return;
+d.s.forEach((a,i)=>{const up=a[0]+a[1]>score[i][0]+score[i][1];score[i]=a;if(up&&!d.first)cheer(i)});d.b.forEach((a,i)=>{if(balls[i]){balls[i].position.x=a[0];balls[i].position.z=a[1]}});const seen={};
+d.c.forEach((a,i)=>{const c=cars[i];if(c&&me.v!==i){c.x=a[0];c.z=a[1];c.r=a[2]}});
+for(const [id,name,col,x,z,r,v] of d.p){seen[id]=1;if(id!==myId&&v>=0&&v===me.v){me.v=-1;spd=0}if(id===myId){if(me.col!==col){sc.remove(me.p);const o=me;me=add(id,o.name,col);me.x=o.x;me.z=o.z;me.r=o.r;me.v=o.v}continue}
+const q=ps[id]||add(id,name,col);q.x=x;q.z=z;q.r=r;q.v=v}
+for(const id in ps)if(id!==myId&&!seen[id]){sc.remove(ps[id].p);delete ps[id]}}
+function loop(now){if(!on)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+let x=jx+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0),z=jy+((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0);
+const l=Math.hypot(x,z);if(me.v>=0){const[,max,rad]=KIND[cars[me.v].t];kick=false;
+spd+=((l>.1?max*Math.min(1,l):0)-spd)*Math.min(1,dt*(l>.1?1.2:3));
+if(l>.1){const want=Math.atan2(-z,x),d=Math.atan2(Math.sin(want-me.r),Math.cos(want-me.r));me.r+=Math.max(-3*dt,Math.min(3*dt,d))}
+me.x=num(me.x+Math.cos(me.r)*spd*dt,LX);me.z=num(me.z-Math.sin(me.r)*spd*dt,LZ);if(push(me,rad))spd*=.3;
+cars.forEach((c,i)=>{if(i===me.v)return;const dx=me.x-c.x,dz=me.z-c.z,d=Math.hypot(dx,dz),m=(rad+KIND[c.t][2])*.9;if(d<m&&d>0){me.x=c.x+dx/d*m;me.z=c.z+dz/d*m;spd*=.9}})}
+else if(l>.1){const k=Math.min(1,l)/l*(run||keys.ShiftLeft?17:11)*dt;me.x=num(me.x+x*k,LX);me.z=num(me.z+z*k,LZ);me.r=Math.atan2(-z,x);push(me,.5)}
+if(host){if(kick)shoot(me,kick);const f=Math.exp(-.9*dt);for(const m of balls){const b=m.position,v=m.v,was=b.x;b.x+=v.x*dt;b.z+=v.z*dt;v.x*=f;v.z*=f;
+for(const id in ps){const q=ps[id],dx=b.x-q.x,dz=b.z-q.z,d=Math.hypot(dx,dz),R2=q.v>=0?KIND[cars[q.v].t][2]+.4:.9;if(d<R2){const s=Math.max(5,Math.hypot(v.x,v.z)*.5),ux=d?dx/d:1,uz=d?dz/d:0;v.x=ux*s;v.z=uz*s;b.x=q.x+ux*R2;b.z=q.z+uz*R2}}
+const hit=push(b,.45);const i=balls.indexOf(m),[px,pz]=PITCH[i];if(Math.abs(b.z-pz)<3&&Math.abs(was-px)<=17&&Math.abs(b.x-px)>17){goal(i,b.x>px?0:1);continue}
+if(hit===1)v.x*=-.7;if(hit===2)v.z*=-.7;
+if(Math.abs(b.x)>LX){b.x=Math.sign(b.x)*LX;v.x*=-.7}if(Math.abs(b.z)>LZ){b.z=Math.sign(b.z)*LZ;v.z*=-.7}}}
+if(now-sent>66){sent=now;if(host){const m={t:'s',s:score,b:balls.map(m=>[m.position.x,m.position.z]),p:Object.entries(ps).map(([id,q])=>[id,q.name,q.col,q.x,q.z,q.r,q.v]),c:cars.map(c=>[c.x,c.z,c.r])};conns.forEach(c=>c.open&&c.send(m))}
+else if(link.open){link.send({t:'me',x:me.x,z:me.z,r:me.r,v:me.v,k:kick});kick=false}}
+if(host)kick=false;
+for(const id in ps){const q=ps[id],p=q.p,a=q===me?1:Math.min(1,dt*12),ox=p.position.x,oz=p.position.z;p.position.x+=(q.x-ox)*a;p.position.z+=(q.z-oz)*a;p.rotation.y=q.r;p.position.y=pools.some(([x,z,w,d])=>Math.abs(q.x-x)<w&&Math.abs(q.z-z)<d)?-.9:0;
+const moving=Math.hypot(p.position.x-ox,p.position.z-oz)>dt,w=moving?Math.sin(now/90)*.7:0;p.legs[0].rotation.z=w;p.legs[1].rotation.z=-w;p.arms[0].rotation.z=-w;p.arms[1].rotation.z=w;
+const c=cars[q.v];p.visible=!c||c.t<2;if(c){c.x=q.x;c.z=q.z;c.r=q.r;c.g.position.set(p.position.x,0,p.position.z);c.g.rotation.y=q.r;p.position.y=.35;p.legs.forEach(o=>o.rotation.z=1);p.arms.forEach(o=>o.rotation.z=1.1)}}
+cars.forEach((c,i)=>{if(!Object.values(ps).some(q=>q.v===i)){c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.r}});
+{ui.querySelectorAll('button').forEach(b=>{if(['Sút','Chuyền','Chạy nhanh'].includes(b.textContent))b.style.display=me.v>=0?'none':''});const i=me.v>=0?me.v:nearCar();act.style.display=i<0?'none':'';if(i>=0)act.textContent=(me.v>=0?'Xuống ':'Lên ')+KIND[cars[i].t][0].toLowerCase()}
+cam.position.set(me.p.position.x,6,me.p.position.z+8.5);cam.lookAt(me.p.position.x,1,me.p.position.z);for(const id in bubbles){const o=bubbles[id],q=ps[id];if(!q||now>o.end){sc.remove(o.g);delete bubbles[id]}else o.g.position.set(q.p.position.x,3.4,q.p.position.z)}
+{let i=0;PITCH.forEach(([x,z],k)=>{if(Math.hypot(me.x-x,me.z-z)<Math.hypot(me.x-PITCH[i][0],me.z-PITCH[i][1]))i=k});board.textContent=['Sân bê tông','Sân đất','Sân cỏ'][i]+': '+score[i].join(' – ')}
+drawMap();R.render(sc,cam);requestAnimationFrame(loop)}
+function quit(){on=false;if(peer)peer.destroy();peer=link=me=null;conns=[];ps={};jx=jy=0;kick=false;if(R){R.dispose();R.forceContextLoss();R=null}ui.remove()}
+open.onclick=lobby;
+addEventListener('keydown',e=>{if(!on)return;keys[e.code]=1;if(e.code==='Space'&&me)kick=true;if(e.code==='KeyE'&&!e.repeat)ride();if(e.code==='KeyF'&&me)kick=2});addEventListener('keyup',e=>{keys[e.code]=0});
+addEventListener('resize',()=>{if(on&&R){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}});
+})();
+</script>
+<script>(()=>{
+const LS=localStorage,get=(k,d)=>{try{return JSON.parse(LS.getItem(k))??d}catch(e){return d}};
+const cur=()=>get('acc_cur','');
+const el=(t,par,txt,css)=>{const e=document.createElement(t);if(txt)e.textContent=txt;e.style.cssText=css||'';par.appendChild(e);return e};
+const BTN='font:bold 15px sans-serif;padding:10px 14px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;margin:5px';
+const snap=()=>{const o={};for(let i=0;i<LS.length;i++){const k=LS.key(i);if(!k.startsWith('acc_'))o[k]=LS.getItem(k)}return o};
+const save=()=>{LS.setItem('acc_data_'+cur(),JSON.stringify(snap()))};
+function restore(data,name){
+for(const k of Object.keys(snap()))LS.removeItem(k);
+for(const[k,v]of Object.entries(data))if(!k.startsWith('acc_')&&typeof v==='string')LS.setItem(k,v);
+LS.setItem('acc_cur',JSON.stringify(name));
+Storage.prototype.setItem=Storage.prototype.removeItem=()=>{};location.reload()}
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+async function hash(pw,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},key,256))}
+const open=el('button',document.body,'',BTN+';position:fixed;left:8px;bottom:8px;z-index:50');
+setInterval(()=>{open.style.display=home.style.display!=='none'?'':'none';open.textContent='👤 '+(cur()||'Khách')},400);
+open.onclick=panel;
+function panel(){const ui=el('div',document.body,'','position:fixed;inset:0;z-index:70;background:#0b132b;color:#fff;font-family:sans-serif;text-align:center;overflow:auto;padding:20px');
+el('h2',ui,cur()?'Tài khoản: '+cur():'Đang chơi chế độ khách');
+const field=(ph,type)=>{const i=el('input',ui,'','font-size:16px;padding:10px;margin:5px');i.placeholder=ph;i.type=type;i.maxLength=24;return i};
+const nm=field('Tên tài khoản','text'),pw=field('Mật khẩu','password');el('br',ui);
+const msg=el('p',ui,'Tài khoản và tiến trình chỉ lưu trên máy này.');
+const btn=(t,fn)=>{el('button',ui,t,BTN).onclick=async()=>{try{await fn()}catch(e){msg.textContent='Không làm được: trình duyệt chặn hoặc hết bộ nhớ'}}};
+const enter=async make=>{const n=nm.value.trim(),users=get('acc_users',{}),u=Object.hasOwn(users,n.toLowerCase())?users[n.toLowerCase()]:null;
+if(n.length<3||pw.value.length<4){msg.textContent='Tên từ 3 ký tự, mật khẩu từ 4 ký tự';return}
+if(make){if(u){msg.textContent='Tên này đã có';return}
+const salt=hex(crypto.getRandomValues(new Uint8Array(16))),h=await hash(pw.value,salt),data=snap();save();
+users[n.toLowerCase()]={name:n,salt,h};LS.setItem('acc_users',JSON.stringify(users));restore(data,n)}
+else{if(!u||await hash(pw.value,u.salt)!==u.h){msg.textContent='Sai tên hoặc mật khẩu';return}
+if(u.name===cur()){msg.textContent='Đang dùng tài khoản này rồi';return}
+save();restore(get('acc_data_'+u.name,{}),u.name)}};
+btn('Đăng nhập',()=>enter(false));btn('Tạo tài khoản',()=>enter(true));
+if(cur())btn('Đăng xuất (chơi khách)',()=>{save();restore(get('acc_data_',{}),'')});
+el('br',ui);
+btn('💾 Lưu ngay',()=>{save();msg.textContent='Đã lưu'});
+btn('Tải file lưu',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({vf:1,data:snap()})],{type:'application/json'}));a.download='vfootball-save.json';a.click()});
+const file=el('input',ui,'','display:none');file.type='file';file.accept='.json';
+file.onchange=async()=>{try{const d=JSON.parse(await file.files[0].text());if(d.vf!==1||!d.data)throw 0;if(confirm('Ghi đè tiến trình hiện tại?'))restore(d.data,cur())}catch(e){msg.textContent='File lưu không hợp lệ'}};
+btn('Nạp file lưu',()=>file.click());btn('Đóng',()=>ui.remove())}
+})();
 </script>
 </body>
 </html>
